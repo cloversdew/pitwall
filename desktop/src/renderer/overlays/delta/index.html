@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'">
+  <title>Delta</title>
+  <link rel="stylesheet" href="/shared/overlay-base.css">
+  <link rel="stylesheet" href="delta.css">
+</head>
+<body class="idle">
+  <div id="overlay" class="overlay">
+    <section id="delta" class="panel delta" aria-label="Delta to best lap">
+      <div class="figures">
+        <span class="side"><small>Lap</small><span id="lap-time"></span></span>
+        <span id="delta-value" class="delta-value"></span>
+        <span class="side right"><small>Best</small><span id="best-time"></span></span>
+      </div>
+      <div class="bar" aria-hidden="true">
+        <div id="bar-fill" class="bar-fill"></div>
+        <div class="bar-centre"></div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="delta.js"></script>
+</body>
+</html>

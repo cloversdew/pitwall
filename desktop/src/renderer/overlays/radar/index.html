@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'">
+  <title>Radar</title>
+  <link rel="stylesheet" href="/shared/overlay-base.css">
+  <link rel="stylesheet" href="radar.css">
+</head>
+<body class="idle">
+  <div id="overlay" class="overlay">
+    <section id="radar" class="panel radar" aria-label="Proximity radar">
+      <!-- The view box is in metres around your car: x to the right, y towards the rear. -->
+      <svg class="scope" viewBox="-9 -12 18 24" role="img" aria-label="Cars around you">
+        <line class="guide" x1="-9" y1="0" x2="9" y2="0"></line>
+        <line class="guide" x1="0" y1="-12" x2="0" y2="12"></line>
+        <g id="cars"></g>
+        <rect class="own" x="-0.95" y="-2.35" width="1.9" height="4.7" rx="0.4"></rect>
+      </svg>
+      <div class="warn left" aria-hidden="true"></div>
+      <div class="warn right" aria-hidden="true"></div>
+    </section>
+  </div>
+  <script type="module" src="radar.js"></script>
+</body>
+</html>

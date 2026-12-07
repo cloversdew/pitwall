@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'">
+  <title>Fuel</title>
+  <link rel="stylesheet" href="/shared/overlay-base.css">
+  <link rel="stylesheet" href="fuel.css">
+</head>
+<body class="idle">
+  <div id="overlay" class="overlay">
+    <section class="panel fuel" aria-label="Fuel calculator">
+      <header class="panel-header">
+        <span class="panel-title">Fuel</span>
+        <span id="fuel-now"></span>
+      </header>
+      <div class="tank" aria-hidden="true"><div id="tank-fill" class="tank-fill"></div></div>
+      <dl class="figures">
+        <div><dt>Per lap</dt><dd id="per-lap"></dd></div>
+        <div><dt>Last lap</dt><dd id="last-lap"></dd></div>
+        <div><dt>Laps of fuel</dt><dd id="laps-of-fuel"></dd></div>
+        <div><dt>Laps to go</dt><dd id="laps-to-go"></dd></div>
+      </dl>
+      <div id="verdict" class="verdict"></div>
+    </section>
+  </div>
+  <script type="module" src="fuel.js"></script>
+</body>
+</html>

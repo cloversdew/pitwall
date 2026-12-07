@@ -1,0 +1,150 @@
+.inputs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 96px;
+  padding: 0 14px 0 10px;
+  box-sizing: border-box;
+}
+
+.trace {
+  width: 250px;
+  height: 76px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.bars {
+  display: flex;
+  gap: 5px;
+  height: 76px;
+}
+
+.bar {
+  position: relative;
+  width: 13px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+/* Full height and scaled up from the bottom: a transform is redrawn every
+   display frame without laying the page out again. */
+.fill {
+  position: absolute;
+  inset: 0;
+  transform: scaleY(0);
+  transform-origin: center bottom;
+}
+
+.clutch .fill { background: var(--clutch); }
+.brake .fill { background: var(--brake); }
+.throttle .fill { background: var(--throttle); }
+
+/* Hybrid system: battery and this lap's deployment allowance as bars like
+   the pedals, the figures beside them. */
+.ers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ers[hidden] {
+  display: none;
+}
+
+.battery .fill { background: var(--ers); }
+.lap .fill { background: var(--ers); opacity: 0.45; }
+/* Charging: the battery bar turns the colour of "good". */
+.ers[data-state="charge"] .battery .fill { background: var(--throttle); }
+
+.ers-text {
+  width: 88px;
+  white-space: nowrap;
+}
+
+.ers-charge {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.ers-charge small {
+  margin-left: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.ers-state {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  vertical-align: 3px;
+}
+
+.ers[data-state="deploy"] .ers-state { color: var(--ers); }
+.ers[data-state="charge"] .ers-state { color: var(--throttle); }
+
+.ers-line {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+.ers-line b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.readout {
+  width: 74px;
+  text-align: center;
+}
+
+.gear {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.speed {
+  margin-top: 5px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.speed small {
+  margin-left: 4px;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+/* Steering: a ring that turns with the wheel, marked at the top. */
+.wheel {
+  width: 60px;
+  height: 60px;
+  box-sizing: border-box;
+  border: 6px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+}
+
+.wheel-mark {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Drawn over the ring's border, which lies outside this box. */
+.wheel-mark::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 3px);
+  top: -6px;
+  width: 6px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+}

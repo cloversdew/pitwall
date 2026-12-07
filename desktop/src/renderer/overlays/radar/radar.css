@@ -1,0 +1,48 @@
+.radar {
+  position: relative;
+  width: 162px;
+  height: 216px;
+  border-radius: 14px;
+}
+
+.scope {
+  display: block;
+  width: 162px;
+  height: 216px;
+}
+
+.guide {
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 0.08;
+}
+
+.own {
+  fill: var(--accent);
+}
+
+.car {
+  fill: #dfe4ec;
+}
+
+/* Level with you and within a lane: this is the one to leave room for. */
+.car.alongside {
+  fill: var(--brake);
+}
+
+/* A car is alongside on this side. */
+.warn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  background: var(--brake);
+  opacity: 0;
+}
+
+.warn.left { left: 0; }
+.warn.right { right: 0; }
+
+.radar.car-left .warn.left,
+.radar.car-right .warn.right {
+  opacity: 1;
+}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'">
+  <title>Tyres</title>
+  <link rel="stylesheet" href="/shared/overlay-base.css">
+  <link rel="stylesheet" href="tyres.css">
+</head>
+<body class="idle">
+  <div id="overlay" class="overlay">
+    <section class="panel tyres" aria-label="Tyres">
+      <header class="panel-header">
+        <span class="panel-title">Tyres</span>
+        <span>°C · psi · life</span>
+      </header>
+      <div id="wheels" class="wheels"></div>
+    </section>
+  </div>
+  <script type="module" src="tyres.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'">
+  <title>Inputs</title>
+  <link rel="stylesheet" href="/shared/overlay-base.css">
+  <link rel="stylesheet" href="inputs.css">
+</head>
+<body class="idle">
+  <div id="overlay" class="overlay">
+    <section class="panel inputs" aria-label="Input telemetry">
+      <canvas id="trace" class="trace" width="250" height="76"></canvas>
+      <div class="bars" aria-hidden="true">
+        <div class="bar clutch"><div id="bar-clutch" class="fill"></div></div>
+        <div class="bar brake"><div id="bar-brake" class="fill"></div></div>
+        <div class="bar throttle"><div id="bar-throttle" class="fill"></div></div>
+      </div>
+      <!-- Only for cars with a hybrid system. -->
+      <div id="ers" class="ers" hidden>
+        <div class="bars" aria-hidden="true">
+          <div class="bar battery"><div id="bar-battery" class="fill"></div></div>
+          <div class="bar lap"><div id="bar-lap" class="fill"></div></div>
+        </div>
+        <div class="ers-text">
+          <div class="ers-charge"><span id="ers-charge"></span><small>%</small><span id="ers-state" class="ers-state"></span></div>
+          <div id="ers-lap" class="ers-line"></div>
+          <div id="ers-modes" class="ers-line"></div>
+          <div id="ers-heat" class="ers-line"></div>
+        </div>
+      </div>
+      <div class="readout">
+        <div id="gear" class="gear"></div>
+        <div class="speed"><span id="speed"></span><small>km/h</small></div>
+      </div>
+      <div class="wheel" aria-hidden="true"><div id="wheel-mark" class="wheel-mark"></div></div>
+    </section>
+  </div>
+  <script type="module" src="inputs.js"></script>
+</body>
+</html>

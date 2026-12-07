@@ -1,0 +1,51 @@
+{
+  "name": "simraceoverlays",
+  "productName": "SimRaceOverlays",
+  "version": "0.4.1",
+  "description": "Customisable real-time overlays for Assetto Corsa",
+  "author": "SimRaceOverlays",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "koffi": "^3.4.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.simraceoverlays.desktop",
+    "productName": "SimRaceOverlays",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../plugin",
+        "to": "plugin",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

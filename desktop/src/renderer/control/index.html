@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>SimRaceOverlays</title>
+  <link rel="stylesheet" href="control.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="status">
+      <span id="status-dot" class="dot"></span>
+      <div>
+        <div id="status-title" class="status-title">Starting…</div>
+        <div id="status-detail" class="status-detail"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <label class="switch" title="Show sample cars so you can arrange overlays without the game">
+        <input id="demo" type="checkbox"><span>Demo data</span>
+      </label>
+      <label class="switch">
+        <input id="hidden" type="checkbox"><span>Hide overlays</span>
+        <kbd id="kbd-hide"></kbd>
+      </label>
+      <button id="edit" class="primary" type="button"></button>
+    </div>
+  </header>
+
+  <div id="notice" class="notice" hidden>
+    <p id="notice-text"></p>
+    <div class="notice-actions">
+      <button id="notice-secondary" type="button" hidden></button>
+      <button id="notice-primary" class="primary" type="button" hidden></button>
+    </div>
+  </div>
+
+  <main class="columns">
+    <aside class="sidebar">
+      <div class="section-head">
+        <h2>Layouts</h2>
+        <button id="layout-new" type="button" title="Create an empty layout">New</button>
+      </div>
+      <ul id="layout-list" class="layout-list"></ul>
+      <label class="check auto-switch">
+        <input id="auto-switch" type="checkbox">
+        <span>Switch layouts automatically by car and session</span>
+      </label>
+    </aside>
+
+    <section class="detail">
+      <div class="section-head">
+        <input id="layout-name" class="name-input" type="text" maxlength="40" aria-label="Layout name">
+        <div class="row-actions">
+          <button id="layout-duplicate" type="button">Duplicate</button>
+          <button id="layout-delete" class="danger" type="button">Delete</button>
+        </div>
+      </div>
+
+      <h3>Overlays</h3>
+      <div id="overlay-list" class="overlay-list"></div>
+
+      <h3>Use this layout automatically</h3>
+      <p class="hint">Leave both empty to make this a general-purpose layout. A layout that names
+        the car wins over one that only names the session.</p>
+      <div class="rules">
+        <div class="rule">
+          <div class="rule-label">Cars</div>
+          <div class="rule-body">
+            <ul id="rule-cars" class="chips"></ul>
+            <div class="add-car">
+              <button id="rule-add-current" type="button"></button>
+              <input id="rule-car-input" type="text" maxlength="96" placeholder="or type a car folder name"
+                     aria-label="Car folder name">
+              <button id="rule-car-add" type="button">Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="rule">
+          <div class="rule-label">Sessions</div>
+          <div id="rule-sessions" class="rule-body session-checks"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="footer-shortcuts"></span>
+    <span id="footer-version"></span>
+  </footer>
+
+  <script src="control.js"></script>
+</body>
+</html>

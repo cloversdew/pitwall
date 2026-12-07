@@ -1,0 +1,67 @@
+.flag {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 400px;
+  height: 60px;
+  padding: 0 16px 0 0;
+  box-sizing: border-box;
+  border: 2px solid var(--flag-color, transparent);
+}
+
+.swatch {
+  flex: none;
+  align-self: stretch;
+  width: 76px;
+  background: var(--flag-color, transparent);
+}
+
+.flag-title {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.flag-detail {
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* The edit bar covers the top of this short overlay: keep the title readable below it. */
+body.edit-mode .flag-detail {
+  display: none;
+}
+
+body.edit-mode .flag-title {
+  margin-top: 24px;
+}
+
+.flag[data-flag="yellow"] { --flag-color: var(--flag-yellow); }
+.flag[data-flag="blue"] { --flag-color: var(--flag-blue); }
+.flag[data-flag="white"] { --flag-color: var(--flag-white); }
+.flag[data-flag="black"] { --flag-color: #6a6a6a; }
+.flag[data-flag="penalty"] { --flag-color: #ff7a1a; }
+.flag[data-flag="checkered"] { --flag-color: var(--flag-white); }
+
+.flag[data-flag="black"] .swatch {
+  background: #000;
+}
+
+.flag[data-flag="checkered"] .swatch {
+  background:
+    conic-gradient(#f2f2f2 25%, #111 0 50%, #f2f2f2 0 75%, #111 0) 0 0 / 20px 20px;
+}
+
+/* A yellow asks for attention: a slow pulse of the swatch, nothing frantic. */
+.flag[data-flag="yellow"] .swatch {
+  animation: flag-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes flag-pulse {
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flag[data-flag="yellow"] .swatch { animation: none; }
+}

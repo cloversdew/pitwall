@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'">
+  <title>Relative</title>
+  <link rel="stylesheet" href="/shared/overlay-base.css">
+  <link rel="stylesheet" href="relative.css">
+</head>
+<body class="idle">
+  <div id="overlay" class="overlay">
+    <section class="relative" aria-label="Relative">
+      <header class="relative-header">
+        <span id="session-name" class="session-name"></span>
+        <span id="session-progress" class="session-progress"></span>
+      </header>
+      <ol id="rows" class="rows"></ol>
+    </section>
+  </div>
+  <script type="module" src="relative.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+.fuel {
+  width: 300px;
+  font-size: 14px;
+}
+
+.tank {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tank-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.4s linear;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+}
+
+.figures > div {
+  padding: 9px 12px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.figures > div:nth-child(odd) {
+  border-right: 1px solid var(--line);
+}
+
+dt {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+dd {
+  margin: 6px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* A figure scaled up from part of a lap, before the first full one. */
+dd.estimated {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.verdict {
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.verdict[data-state="ok"] { color: var(--throttle); }
+.verdict[data-state="short"] { color: var(--brake); }

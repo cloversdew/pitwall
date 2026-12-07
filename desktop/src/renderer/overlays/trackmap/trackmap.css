@@ -1,0 +1,64 @@
+.trackmap {
+  position: relative;
+  width: 240px;
+  height: 240px;
+}
+
+.map {
+  display: block;
+  width: 240px;
+  height: 240px;
+}
+
+.outline,
+.outline-edge {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A dark edge under the white line keeps the circuit readable over any scenery. */
+.outline-edge {
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 9;
+}
+
+.outline {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 4.5;
+}
+
+.car circle {
+  fill: #dfe4ec;
+  stroke: #10131a;
+  stroke-width: 1.5;
+}
+
+.car text {
+  fill: #10131a;
+  font-size: 8.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.car.in-pit {
+  opacity: 0.45;
+}
+
+.car.focus circle {
+  fill: var(--accent);
+}
+
+/* Shown while the outline is still being recorded. */
+.note {
+  position: absolute;
+  inset: auto 0 8px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.note:empty {
+  display: none;
+}

@@ -1,0 +1,89 @@
+.delta {
+  width: 400px;
+  padding: 8px 12px 10px;
+  box-sizing: border-box;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+}
+
+.side {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.side.right {
+  text-align: right;
+}
+
+.side small {
+  margin-right: 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.delta-value {
+  min-width: 110px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.delta[data-state="faster"] .delta-value { color: var(--throttle); }
+.delta[data-state="slower"] .delta-value { color: var(--brake); }
+.delta[data-state="none"] .delta-value {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+/* The lap no longer counts (cut a corner): the number is still shown, dimmed. */
+.delta.invalid .delta-value {
+  opacity: 0.5;
+}
+
+/* Faster grows green to the left of the centre mark, slower red to the right:
+   the bar reads like the number line the signed figure sits on. */
+.bar {
+  position: relative;
+  height: 10px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+/* Half the bar wide and scaled from the centre mark outwards: a transform
+   is redrawn every display frame without laying the page out again. */
+.bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform: scaleX(0);
+}
+
+.delta[data-state="faster"] .bar-fill {
+  right: 50%;
+  transform-origin: right center;
+  background: var(--throttle);
+}
+
+.delta[data-state="slower"] .bar-fill {
+  left: 50%;
+  transform-origin: left center;
+  background: var(--brake);
+}
+
+.bar-centre {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  background: var(--text);
+}

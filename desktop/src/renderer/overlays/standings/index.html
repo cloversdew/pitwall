@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'">
+  <title>Standings</title>
+  <link rel="stylesheet" href="/shared/overlay-base.css">
+  <link rel="stylesheet" href="standings.css">
+</head>
+<body class="idle">
+  <div id="overlay" class="overlay">
+    <section class="panel standings" aria-label="Standings">
+      <header class="panel-header">
+        <span id="session-name" class="panel-title"></span>
+        <span id="session-progress"></span>
+      </header>
+      <div class="row head" aria-hidden="true">
+        <span></span><span>Driver</span><span>Car</span>
+        <span class="num">Gap</span><span class="num">Best</span><span class="num">Last</span>
+      </div>
+      <ol id="rows" class="rows"></ol>
+    </section>
+  </div>
+  <script type="module" src="standings.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'">
+  <title>Track Map</title>
+  <link rel="stylesheet" href="/shared/overlay-base.css">
+  <link rel="stylesheet" href="trackmap.css">
+</head>
+<body class="idle">
+  <div id="overlay" class="overlay">
+    <section class="panel trackmap" aria-label="Track map">
+      <svg id="map" class="map" viewBox="0 0 240 240" role="img" aria-label="Circuit with car positions">
+        <g id="rotor">
+          <path id="outline-edge" class="outline-edge"></path>
+          <path id="outline" class="outline"></path>
+          <g id="cars"></g>
+        </g>
+      </svg>
+      <div id="note" class="note"></div>
+    </section>
+  </div>
+  <script type="module" src="trackmap.js"></script>
+</body>
+</html>

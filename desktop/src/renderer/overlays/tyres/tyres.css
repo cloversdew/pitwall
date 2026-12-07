@@ -1,0 +1,72 @@
+.tyres {
+  width: 276px;
+  font-size: 13px;
+}
+
+.wheels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.wheel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wheel:nth-child(odd) {
+  border-right: 1px solid var(--line);
+}
+
+.wheel:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+/* Right-hand wheels are mirrored, so the tyres sit on the outside like on the car. */
+.wheel.right {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+/* The tread seen from behind: three bands across the tyre's width. */
+.tread {
+  display: flex;
+  flex: none;
+  width: 36px;
+  height: 58px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.band {
+  flex: 1;
+}
+
+.band + .band {
+  border-left: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.core {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.core small {
+  margin-left: 1px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.detail {
+  margin-top: 6px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.detail + .detail {
+  margin-top: 4px;
+}

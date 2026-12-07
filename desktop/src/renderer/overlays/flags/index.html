@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'">
+  <title>Flags</title>
+  <link rel="stylesheet" href="/shared/overlay-base.css">
+  <link rel="stylesheet" href="flags.css">
+</head>
+<body class="idle">
+  <div id="overlay" class="overlay">
+    <section id="flag" class="panel flag" aria-live="polite">
+      <span class="swatch" aria-hidden="true"></span>
+      <div class="text">
+        <div id="flag-title" class="flag-title"></div>
+        <div id="flag-detail" class="flag-detail"></div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="flags.js"></script>
+</body>
+</html>
