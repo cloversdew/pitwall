@@ -5,3 +5,6 @@ __pycache__/
 
 # Pictures written by tools/csp-check
 tools/csp-check/out/
+
+# Release zips written by tools/pack-pitwall.js
+/dist/

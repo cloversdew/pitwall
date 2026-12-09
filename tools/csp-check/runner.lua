@@ -97,12 +97,19 @@ function ui.pathStroke(color, closed, thickness)
 end
 function ui.pushDWriteFont(font) assert(type(font) == 'table' and font.w, 'font expected') fontStack[#fontStack + 1] = font end
 function ui.popDWriteFont() assert(#fontStack > 0, 'font stack empty') fontStack[#fontStack] = nil end
--- An estimate: the rig cannot read the font. About half the type size a character.
+-- The rig cannot read a font file, so text is measured from a table: the
+-- advance widths of Bahnschrift's characters 32 to 126 in thousandths of the
+-- type size (the same in every weight). Anything else counts as 0.56.
+local ADVANCES = { 269,271,378,624,577,687,652,178,339,339,430,528,227,479,227,378,552,333,517,529,569,544,513,503,563,
+  513,227,227,424,459,429,432,890,647,646,619,656,598,559,646,679,275,505,642,573,779,700,646,623,657,652,616,481,655,
+  587,847,567,503,544,294,378,294,503,436,294,532,544,498,539,536,317,539,559,251,268,529,290,856,559,545,544,539,427,
+  519,326,556,500,773,517,483,495,360,275,360,514 }
 function ui.measureDWriteText(text, size)
   assert(type(text) == 'string', 'text must be a string, got ' .. type(text))
   assert(#fontStack > 0, 'no font pushed')
-  local share = fontStack[#fontStack].w >= 600 and 0.54 or 0.5
-  return vec2(utf8.len(text) * num(size) * share, size * 1.2)
+  local width = 0
+  for _, code in utf8.codes(text) do width = width + (ADVANCES[code - 31] or 560) end
+  return vec2(width * num(size) / 1000, size * 1.2)
 end
 function ui.dwriteDrawTextClipped(text, size, a, b, h, v, wrap, color)
   assert(type(text) == 'string', 'text must be a string, got ' .. type(text))
