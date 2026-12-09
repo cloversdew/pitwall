@@ -7,6 +7,7 @@ const { computePositions } = require('./core/standings');
 const { FuelTracker } = require('./core/fuel');
 const { TrackOutline } = require('./core/trackOutline');
 const { Radar } = require('./core/radar');
+const { carTints } = require('./core/carTint');
 
 /**
  * Minimum time between two messages of a topic (ms). 0 = as often as there
@@ -253,9 +254,11 @@ function buildErs(ers) {
 function buildTrackMap(snapshot) {
   const positions = computePositions(snapshot.cars, snapshot.session.type);
   const focus = snapshot.cars.find((car) => car.id === snapshot.focusedCarId) || snapshot.cars[0];
+  const tintOf = carTints(snapshot.cars);
   return {
     cars: snapshot.cars.map((car) => ({
       id: car.id,
+      tint: tintOf(car.model),
       x: Math.round(car.x * 10) / 10,
       z: Math.round(car.z * 10) / 10,
       position: positions.get(car.id) || 0,

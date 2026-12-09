@@ -280,19 +280,25 @@ the Track Map its outline immediately instead of after the first lap.
 
 - **Exclusive fullscreen** hides every desktop overlay; run the game
   borderless/windowed. (VR needs an OpenVR/OpenXR overlay layer – out of scope here.)
-- AC has **no car classes or car numbers** in its API; multiclass colouring
-  would need to read each car's `ui_car.json`.
+- AC has **no car classes or car numbers** in its API. The colour stripe in
+  the Relative, Standings and Track Map therefore stands for the car *model*
+  (`core/carTint.js`: models sorted by name, six colours, then they repeat),
+  and the Track Map numbers its dots by position. Real classes would need
+  each car's `ui_car.json`.
+- **The look** uses the conventions RaceLab's overlays made familiar; the
+  designs are this project's own. The theme is in `shared/overlay-base.css`,
+  and no RaceLab artwork, logo or layout file is used.
 - Opponent data is as good as AC's netcode: remote cars' positions are
   interpolated by the game.
-- **What has been verified where**: the plugin, telemetry path and Relative
-  have run against live sessions. Standings, Track Map, Input Telemetry, Fuel
-  Calculator, Flags, Delta Bar, Radar and Tyres are unit-tested and checked
-  on screen with demo data, but have not yet been watched through a real race.
+- **Test coverage**: the plugin, telemetry path and Relative have run in
+  live sessions. Standings, Track Map, Input Telemetry, Fuel Calculator,
+  Flags, Delta Bar, Radar and Tyres are unit-tested and checked on screen
+  with demo data only.
 - **Frame rate**: the moving overlays draw at most 60 frames a second
   (`MAX_ANIMATION_FPS` in `shared/overlay-client.js`). Uncapped on a 300 Hz
   monitor, next to a game already using the whole graphics card, they took
   about 8% of the GPU (app plus desktop compositor) and 60% of a CPU core,
-  and the user saw the game lag. Capped: about 6% and 27%, measured with the
+  and the game visibly lagged. Capped: about 6% and 27%, measured with the
   game paused. Raising the cap wants a setting and a measurement of the
   game's frame rate (the plugin's heartbeat counts game frames).
 - **ERS** (in the Input Telemetry) comes from the game's own shared memory,
@@ -312,6 +318,60 @@ the Track Map its outline immediately instead of after the first lap.
   that is mostly blue and chequered flags.
 - **Fuel** reads the tank from the game's own shared memory, which covers
   the car you drive; while spectating another car it shows nothing useful.
+
+## 7. The in-game version (`csp/Pitwall`)
+
+The desktop app's overlays are windows of another program. Windows has to
+blend them over the game, which takes the game off its fastest presentation
+path, and nine browser processes share the graphics card with it. On a
+machine whose card the game already fills, the game lags even with the
+overlays capped at 60 fps. `csp/Pitwall` is the answer to that: a Custom
+Shaders Patch Lua app, drawn by the game in its own frame.
+
+- **Layout.** `manifest.ini` declares one window per overlay plus a settings
+  window; `Pitwall.lua` wires them to the files in `src/`. `state.lua` is
+  the shared data (order, gap history, session, car names and colours),
+  recalculated a few times a second; the overlays draw from it every frame.
+  `draw.lua` maps "design pixels" to the window at the overlay's scale and
+  allocates nothing per call; `theme.lua` has the colours.
+- **Type** is Bahnschrift, the DIN lettering that ships with
+  Windows 10 and 11, in two weights (regular and semibold), loaded with
+  `ui.DWriteFont('Bahnschrift', '@System')`. Its digits are not all one
+  width and CSP's text drawing has no switch for tabular figures, so
+  `draw.figures` sets numbers one character at a time in fixed-width cells
+  (widths in `draw.lua`, measured from the font); anything that counts or
+  sits in a column goes through it. Labels are sentence case, sizes come
+  from one scale (11, 13, 15, 18, 22, 56) and measures sit on a 4 px grid.
+  Driver and car names longer than their column are shortened with an
+  ellipsis by `draw.fit`, which measures once per name and remembers.
+  This look is the in-game app's own; the desktop overlays still use Segoe
+  UI and the earlier styling.
+- **Data** comes straight from CSP (`ac.getCar`, `ac.getSim`): no plugin, no
+  shared memory, no interpolation. That also gives things the desktop app
+  cannot have: the track outline from the first metre
+  (`ac.trackProgressToWorldCoordinate`), every car's real heading for the
+  radar, and each compound's best temperature for the tyre colours.
+- **The racing logic is a port** of `desktop/src/main/core` (gap history in
+  512 slices per lap, relative, standings rows, fuel). A fix in one belongs
+  in the other.
+- **Checking it without the game**: `tools/csp-check` (`npm install`, then
+  `npm run check`) parses every file as LuaJIT-compatible Lua, runs the app
+  in a Lua interpreter against a mock of the CSP API and a simulated race
+  (start, race with a flag and a car alongside, the hybrid deploying and
+  charging, qualifying, nobody near, paused with cars gone, no cars at
+  all), and writes what every window drew to
+  `tools/csp-check/out/*.svg`. The mock is this project's reading of CSP's
+  definitions (`extension/internal/lua-sdk/ac_apps/lib.lua` in the game
+  folder), so a wrong assumption about CSP passes it: the game is the test.
+- **Tested in the game** (CSP 0.3.0, one car on track): the app loads
+  without script errors, overlays drag by their body, and the game keeps
+  positions, open windows and the size sliders' values.
+- **Not yet tested in the game**: how the overlays look next to the
+  simulation's pictures, including that Bahnschrift loads through `@System`
+  in both weights (if it does not, DirectWrite falls back to another face
+  and the figure cells still hold); what drawing figures a character at a
+  time costs per frame with a full standings table; tyre life (drawn as
+  `1 - tyreWear`); the sign of the delta; a full grid.
 
 ## Sources
 

@@ -5,26 +5,51 @@ plugin streams telemetry for every car to a Windows desktop app, which draws
 transparent always-on-top overlays over the game and serves the same overlays
 to OBS as browser sources.
 
-Status: **v0.3** – nine overlays (how it works: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+Status: **v0.5** – nine overlays (how it works: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+The look follows the visual language RaceLab's overlays made familiar (dark
+rows, a colour stripe per car, a gold row for you, white time pills); the
+designs themselves are this project's own.
 
 | Overlay | Shows |
 | --- | --- |
-| Relative | Cars around you on track with live time gaps |
+| Relative | Cars around you on track with live time gaps, their last lap, and a colour stripe per car model |
 | Standings | Classification, gap to the leader, best and last laps; when the field does not fit, the top three and the cars around you |
 | Track Map | The circuit with every car on it. It draws itself during the first lap on a track it has not seen, then remembers it |
 | Input Telemetry | Throttle and brake traces, pedal bars, steering, gear and speed. In a hybrid car also the battery, what is left of the lap's deployment allowance, and the ERS modes |
 | Fuel Calculator | Fuel per lap, laps of fuel left, and whether you can finish the race or how much to add |
-| Flags | A banner while a flag is out; nothing otherwise |
-| Delta Bar | Time ahead of (green, left) or behind (red, right) your best lap of the session, with the running and best lap times |
+| Flags | A marshal's light panel in the flag's colour while a flag is out; nothing otherwise |
+| Delta Bar | A dial with the time ahead of (green) or behind (red) your best lap of the session, beside the running, best and last lap times |
 | Radar | Cars within about two car lengths, drawn around yours; a red edge when one is alongside. Hidden when nobody is near |
 | Tyres | Temperature across each tyre (inner, middle, outer), core temperature, pressure and the game's wear figure |
 
 ```
 plugin/SimRaceOverlays/   the Assetto Corsa app (Python 3.3, no dependencies)
 desktop/                  the Electron desktop app
+csp/Pitwall/              the same overlays as an in-game Custom Shaders Patch app
 tools/sim/                a fake game, for development without Assetto Corsa
+tools/csp-check/          runs the in-game app against a simulated race, without the game
 docs/ARCHITECTURE.md      how it works and why
 ```
+
+## Two ways to run the overlays
+
+| | Desktop app | In-game app (`csp/Pitwall`) |
+| --- | --- | --- |
+| Needs | the plugin and the desktop app | Custom Shaders Patch, nothing else |
+| Drawn by | Windows, over the game | the game itself |
+| Cost while driving | the game loses direct presentation and shares the graphics card with nine browser windows | a few hundred shapes per frame inside the game's own picture |
+| Exclusive fullscreen, VR | no | yes |
+| OBS | each overlay as its own browser source | part of the game capture |
+
+**In-game app.** Copy the folder `csp/Pitwall` to
+`assettocorsa\apps\lua\Pitwall`, start a session, move the mouse to the right
+edge of the screen and open **Pitwall** from the app bar. Its window has a
+tick box and a size slider for every overlay; drag an overlay to place it.
+The game remembers which are open and where. Radar and Flags draw nothing
+until there is something to show: hover the mouse over where they are to see
+their outline. Written against CSP 0.3.0. It loads and runs in the game; the
+current look (Bahnschrift type, equal-width figures) has so far only been
+checked on a simulated race (`tools/csp-check`).
 
 ## Install (end users)
 

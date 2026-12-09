@@ -22,12 +22,14 @@ startOverlay({
 });
 
 function render(f) {
-  setText($('fuel-now'), `${litres(f.fuel)} of ${Math.round(f.maxFuel)} L`);
+  setText($('fuel-now'), `${litres(f.fuel)} L`);
+  setText($('fuel-max'), `${Math.round(f.maxFuel)} L`);
   $('tank-fill').style.width = `${f.maxFuel > 0 ? Math.min(100, (f.fuel / f.maxFuel) * 100) : 0}%`;
 
-  setText(perLapEl, f.perLap === null ? '—' : `${f.perLap.toFixed(2)} L`);
+  // Litres; the unit is in the tank figure above, the columns are narrow.
+  setText(perLapEl, f.perLap === null ? '—' : f.perLap.toFixed(2));
   perLapEl.classList.toggle('estimated', Boolean(f.estimated));
-  setText($('last-lap'), f.lastLap === null ? '—' : `${f.lastLap.toFixed(2)} L`);
+  setText($('last-lap'), f.lastLap === null ? '—' : f.lastLap.toFixed(2));
   setText($('laps-of-fuel'), f.lapsOfFuel === null ? '—' : f.lapsOfFuel.toFixed(1));
   setText($('laps-to-go'), f.lapsToGo === null ? '—' : f.lapsToGo.toFixed(1));
 

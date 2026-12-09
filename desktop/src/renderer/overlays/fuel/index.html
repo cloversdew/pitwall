@@ -13,14 +13,16 @@
     <section class="panel fuel" aria-label="Fuel calculator">
       <header class="panel-header">
         <span class="panel-title">Fuel</span>
-        <span id="fuel-now"></span>
       </header>
       <div class="tank" aria-hidden="true"><div id="tank-fill" class="tank-fill"></div></div>
+      <div class="tank-scale">
+        <span>E</span><span id="fuel-now" class="now"></span><span id="fuel-max" class="max"></span>
+      </div>
       <dl class="figures">
         <div><dt>Per lap</dt><dd id="per-lap"></dd></div>
-        <div><dt>Last lap</dt><dd id="last-lap"></dd></div>
-        <div><dt>Laps of fuel</dt><dd id="laps-of-fuel"></dd></div>
-        <div><dt>Laps to go</dt><dd id="laps-to-go"></dd></div>
+        <div><dt>Last</dt><dd id="last-lap"></dd></div>
+        <div><dt>Laps left</dt><dd id="laps-of-fuel"></dd></div>
+        <div><dt>To go</dt><dd id="laps-to-go"></dd></div>
       </dl>
       <div id="verdict" class="verdict"></div>
     </section>

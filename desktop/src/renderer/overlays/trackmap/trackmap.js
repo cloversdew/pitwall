@@ -25,9 +25,9 @@ const PLACEHOLDER = (() => {
     'trackmap-outline': { key: 'placeholder', complete: true, coverage: 1, points },
     trackmap: {
       cars: [
-        { id: 1, position: 1, ...at(20) }, { id: 2, position: 2, ...at(12) },
-        { id: 0, position: 3, isFocus: true, ...at(5) }, { id: 3, position: 4, ...at(170) },
-        { id: 4, position: 5, ...at(120) }, { id: 5, position: 6, inPit: true, ...at(95) },
+        { id: 1, position: 1, tint: 1, ...at(20) }, { id: 2, position: 2, tint: 2, ...at(12) },
+        { id: 0, position: 3, tint: 0, isFocus: true, ...at(5) }, { id: 3, position: 4, tint: 1, ...at(170) },
+        { id: 4, position: 5, tint: 3, ...at(120) }, { id: 5, position: 6, tint: 2, inPit: true, ...at(95) },
       ],
     },
   };
@@ -183,6 +183,11 @@ function drawCars({ a, b, k }, rotation) {
         dot.cache.className = className;
         dot.group.setAttribute('class', className);
         dot.circle.setAttribute('r', car.isFocus ? FOCUS_RADIUS : DOT_RADIUS);
+      }
+      const tint = String(car.tint || 0);
+      if (dot.cache.tint !== tint) {
+        dot.cache.tint = tint;
+        dot.group.setAttribute('data-tint', tint);
       }
       const label = car.position > 0 ? String(car.position) : '';
       if (dot.cache.label !== label) {

@@ -1,5 +1,5 @@
 import { startOverlay } from '/shared/overlay-client.js';
-import { SESSION_NAMES, carLabel, lapTime, sessionProgress, setText } from '/shared/format.js';
+import { SESSION_NAMES, carLabel, lapTime, sessionProgress, setData, setText } from '/shared/format.js';
 
 /** Shown while arranging the overlay with no telemetry available. */
 const PLACEHOLDER = {
@@ -7,18 +7,18 @@ const PLACEHOLDER = {
     session: { type: 'race', flag: 'none', timeLeftMs: -1, totalLaps: 12, completedLaps: 3 },
     rows: [
       { position: 1, driver: 'Race leader', model: 'car_model', gap: 0, bestLapMs: 103912, lastLapMs: 104120, isFastest: true },
-      { position: 2, driver: 'Driver', model: 'car_model', gap: 1.8, bestLapMs: 104201, lastLapMs: 104388 },
-      { position: 3, driver: 'Driver', model: 'car_model', gap: 4.6, bestLapMs: 104377, lastLapMs: 104410 },
+      { position: 2, driver: 'Driver', model: 'car_model', tint: 1, gap: 1.8, bestLapMs: 104201, lastLapMs: 104388 },
+      { position: 3, driver: 'Driver', model: 'car_model', tint: 2, gap: 4.6, bestLapMs: 104377, lastLapMs: 104410 },
       { position: 4, driver: 'Driver', model: 'car_model', gap: 9.2, bestLapMs: 104512, lastLapMs: 105002 },
       { position: 5, driver: 'You', model: 'car_model', gap: 11.7, bestLapMs: 104790, lastLapMs: 104873, isFocus: true },
-      { position: 6, driver: 'Driver', model: 'car_model', gap: 12.4, bestLapMs: 104911, lastLapMs: 105310 },
-      { position: 7, driver: 'Driver', model: 'car_model', gap: 71.3, bestLapMs: 105644, lastLapMs: 0, inPit: true },
+      { position: 6, driver: 'Driver', model: 'car_model', tint: 3, gap: 12.4, bestLapMs: 104911, lastLapMs: 105310 },
+      { position: 7, driver: 'Driver', model: 'car_model', tint: 1, gap: 71.3, bestLapMs: 105644, lastLapMs: 0, inPit: true },
       { position: 8, driver: 'Driver', model: 'car_model', gap: null, laps: 1, bestLapMs: 106120, lastLapMs: 106877 },
     ],
   },
 };
 
-const CELLS = ['pos', 'name', 'car', 'gap', 'best', 'last'];
+const CELLS = ['pos', 'mark', 'name', 'car', 'gap', 'best', 'last'];
 const rowsEl = document.getElementById('rows');
 const sessionNameEl = document.getElementById('session-name');
 const sessionProgressEl = document.getElementById('session-progress');
@@ -68,6 +68,7 @@ function renderRow(slot, row, isRace) {
     slot.el.className = className;
   }
 
+  setData(slot.el, 'tint', row.tint || 0);
   setCell(slot, 'pos', row.position > 0 ? String(row.position) : '');
   setCell(slot, 'name', row.driver || 'Unknown driver');
   setCell(slot, 'car', carLabel(row.model));

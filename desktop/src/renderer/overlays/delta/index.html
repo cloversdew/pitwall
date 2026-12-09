@@ -11,14 +11,20 @@
 <body class="idle">
   <div id="overlay" class="overlay">
     <section id="delta" class="panel delta" aria-label="Delta to best lap">
-      <div class="figures">
-        <span class="side"><small>Lap</small><span id="lap-time"></span></span>
-        <span id="delta-value" class="delta-value"></span>
-        <span class="side right"><small>Best</small><span id="best-time"></span></span>
+      <!-- A dial: the arc grows from the top, clockwise when you are faster. -->
+      <div class="dial">
+        <svg class="ring" viewBox="-50 -50 100 100" aria-hidden="true">
+          <circle class="ring-track" r="43"></circle>
+          <circle id="arc" class="arc" r="43" pathLength="100"></circle>
+          <path class="ring-top" d="M0 -49 L0 -37"></path>
+        </svg>
+        <div class="dial-label">Delta</div>
+        <div id="delta-value" class="delta-value"></div>
       </div>
-      <div class="bar" aria-hidden="true">
-        <div id="bar-fill" class="bar-fill"></div>
-        <div class="bar-centre"></div>
+      <div class="times">
+        <div class="time"><span id="lap-time"></span><small>This lap</small></div>
+        <div class="time"><span id="best-time"></span><small>Best</small></div>
+        <div class="time"><span id="last-time"></span><small>Last</small></div>
       </div>
     </section>
   </div>

@@ -1,0 +1,41 @@
+'use strict';
+// Usage: node run.js <app folder> <output folder>
+// 1. Checks every .lua file of the app parses as LuaJIT-compatible Lua.
+// 2. Runs the app against the mock in runner.lua and writes SVGs of what it drew.
+const fs = require('node:fs');
+const path = require('node:path');
+const luaparse = require('luaparse');
+const { lua, lauxlib, lualib, to_luastring } = require('fengari');
+
+const app = path.resolve(process.argv[2]).replace(/\\/g, '/');
+const out = path.resolve(process.argv[3]).replace(/\\/g, '/');
+fs.mkdirSync(out, { recursive: true });
+
+const files = [path.join(app, 'Pitwall.lua'), ...fs.readdirSync(path.join(app, 'src')).map((f) => path.join(app, 'src', f))];
+let bad = 0;
+for (const file of files) {
+  try {
+    luaparse.parse(fs.readFileSync(file, 'utf8'), { luaVersion: 'LuaJIT' });
+  } catch (error) {
+    bad += 1;
+    console.log(`SYNTAX ${path.basename(file)}: ${error.message}`);
+  }
+}
+console.log(`${files.length} files parsed, ${bad} with syntax errors`);
+if (bad) process.exit(1);
+
+const L = lauxlib.luaL_newstate();
+lualib.luaL_openlibs(L);
+lua.lua_pushstring(L, to_luastring(app));
+lua.lua_setglobal(L, to_luastring('APP'));
+lua.lua_pushstring(L, to_luastring(out));
+lua.lua_setglobal(L, to_luastring('OUT'));
+lua.lua_pushjsfunction(L, (state) => {
+  fs.writeFileSync(lua.lua_tojsstring(state, 1), Buffer.from(lua.lua_tostring(state, 2)));
+  return 0;
+});
+lua.lua_setglobal(L, to_luastring('WRITE'));
+if (lauxlib.luaL_dofile(L, to_luastring(path.join(__dirname, 'runner.lua').replace(/\\/g, '/'))) !== lua.LUA_OK) {
+  console.log('RUNNER FAILED: ' + lua.lua_tojsstring(L, -1));
+  process.exit(1);
+}

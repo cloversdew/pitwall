@@ -2,6 +2,9 @@
   position: relative;
   width: 240px;
   height: 240px;
+  /* Lighter and more see-through than the other panels: the circuit is a
+     dark line and has to stand out from its background. */
+  background: rgba(72, 74, 80, 0.62);
 }
 
 .map {
@@ -17,21 +20,23 @@
   stroke-linejoin: round;
 }
 
-/* A dark edge under the white line keeps the circuit readable over any scenery. */
+/* The road: a dark line with a fine white edge on both sides (a wider
+   white line drawn under it). */
 .outline-edge {
-  stroke: rgba(0, 0, 0, 0.55);
-  stroke-width: 9;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 8.5;
 }
 
 .outline {
-  stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 4.5;
+  stroke: #17181b;
+  stroke-width: 6;
 }
 
+/* Each car in the colour of its model. */
 .car circle {
-  fill: #dfe4ec;
+  fill: var(--tint, #dfe4ec);
   stroke: #10131a;
-  stroke-width: 1.5;
+  stroke-width: 1.2;
 }
 
 .car text {
@@ -46,8 +51,10 @@
   opacity: 0.45;
 }
 
+/* You: a white ring around the dot. */
 .car.focus circle {
-  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 2.4;
 }
 
 /* Shown while the outline is still being recorded. */

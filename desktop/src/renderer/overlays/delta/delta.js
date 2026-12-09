@@ -12,7 +12,7 @@ const FIGURE_INTERVAL_MS = 66;
 
 const $ = (id) => document.getElementById(id);
 const panel = $('delta');
-const fill = $('bar-fill');
+const arc = $('arc');
 /** The delta over time; the bar glides between the samples. */
 const timeline = new Timeline();
 let range = 2;
@@ -29,6 +29,7 @@ startOverlay({
     // Tenths are enough for a running clock, and keep the digits readable.
     setText($('lap-time'), d.lapTimeMs > 0 ? lapTime(d.lapTimeMs).slice(0, -2) : '–');
     setText($('best-time'), lapTime(d.bestLapMs) || '–');
+    setText($('last-time'), lapTime(d.lastLapMs) || '–');
   },
   animate: (now) => {
     const moment = timeline.next(now);
@@ -43,13 +44,14 @@ function draw({ a, b, k }, now) {
   const stateChanged = panel.dataset.state !== state;
   if (stateChanged) panel.dataset.state = state;
 
-  // Half the bar is the full range; beyond it the bar simply stays full.
+  // Half the dial is the full range; beyond it the arc simply stays there.
+  // (The circle's length is 100, so 50 is half of it.)
   const share = delta === null ? 0 : Math.min(1, Math.abs(delta) / range);
-  fill.style.transform = `scaleX(${share.toFixed(4)})`;
+  arc.style.strokeDasharray = `${(share * 50).toFixed(2)} 100`;
 
   if (stateChanged || now - figureAt >= FIGURE_INTERVAL_MS) {
     figureAt = now;
-    setText($('delta-value'), delta === null ? 'No best lap yet' : signed(delta));
+    setText($('delta-value'), delta === null ? '–.–––' : signed(delta));
   }
 }
 

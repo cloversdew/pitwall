@@ -2,28 +2,44 @@
    edit-mode chrome. Overlay-specific styles live next to each overlay. */
 
 :root {
-  --panel: rgba(14, 16, 21, 0.88);
-  --panel-raised: rgba(255, 255, 255, 0.045);
-  --line: rgba(255, 255, 255, 0.07);
-  --text: #eef1f5;
-  --text-dim: #8d95a3;
-  --accent: #ffc247;        /* the player */
-  --ahead-lap: #ff7d72;     /* a car that has lapped you */
-  --behind-lap: #72b8ff;    /* a car you have lapped */
-  --flag-yellow: #f6d21a;
-  --flag-blue: #3d8bff;
+  /* Charcoal panels with a fine light edge, white type, and colour used
+     only where it means something. */
+  --panel: rgba(27, 28, 31, 0.95);
+  --panel-edge: rgba(255, 255, 255, 0.22);
+  --panel-raised: #2d2e33;   /* header and footer strips */
+  --row: #18191c;            /* a line of a table */
+  --cell: #0f1012;           /* the darkest cells: positions, readouts */
+  --timing: #3b3d43;         /* the block that holds times */
+  --line: rgba(255, 255, 255, 0.08);
+  --text: #ffffff;
+  --text-dim: #a3a7af;
+  --accent: #f6c12f;         /* the player */
+  --player-row: linear-gradient(90deg, #7d6a2a, #9c8436 55%, #8a7430);
+  --badge: #f4f5f7;          /* white pills with dark type */
+  --badge-text: #15161a;
+  --ahead-lap: #ff6b7f;      /* a car that has lapped you */
+  --behind-lap: #5cc4ff;     /* a car you have lapped */
+  --flag-yellow: #f7e017;
+  --flag-blue: #2f8dff;
   --flag-white: #f2f2f2;
   --flag-black: #2a2a2a;
-  --throttle: #4fd17a;
-  --brake: #ff5d52;
-  --clutch: #5aa9ff;
-  --ers: #35d9f5;           /* battery and electric deployment */
-  --fastest: #c58cff;       /* fastest lap of the session */
-  --radius: 6px;
+  --throttle: #2bd94a;
+  --brake: #f32b37;
+  --clutch: #4aa3ff;
+  --ers: #35d9f5;            /* battery and electric deployment */
+  --fastest: #c77dff;        /* fastest lap of the session */
+  /* One per car model on the grid (see core/carTint.js). */
+  --tint-0: #f6c12f;
+  --tint-1: #ff4f7b;
+  --tint-2: #35c3f5;
+  --tint-3: #62d66b;
+  --tint-4: #ff8b3d;
+  --tint-5: #b68cff;
+  --radius: 7px;
 
-  /* Bahnschrift ships with Windows 10+: a DIN-style face with tabular
-     figures, which is what timing screens are set in. */
-  font-family: Bahnschrift, "Segoe UI", system-ui, sans-serif;
+  /* A sturdy sans with tabular figures; both ship with Windows. */
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
@@ -49,11 +65,21 @@ body {
 
 /* The visible box of an overlay. */
 .panel {
+  box-sizing: border-box;
   background: var(--panel);
+  border: 1px solid var(--panel-edge);
   border-radius: var(--radius);
   overflow: hidden;
   line-height: 1;
 }
+
+/* Marks a row with the colour of its car model. */
+[data-tint="0"] { --tint: var(--tint-0); }
+[data-tint="1"] { --tint: var(--tint-1); }
+[data-tint="2"] { --tint: var(--tint-2); }
+[data-tint="3"] { --tint: var(--tint-3); }
+[data-tint="4"] { --tint: var(--tint-4); }
+[data-tint="5"] { --tint: var(--tint-5); }
 
 /* Nothing to show (game not running, no flag out): the page stays fully
    transparent, which is what an OBS source should do. Edit mode overrides
@@ -66,17 +92,18 @@ body.idle:not(.edit-mode) .panel {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 28px;
+  height: 30px;
   padding: 0 12px;
   background: var(--panel-raised);
-  border-bottom: 1px solid var(--line);
   font-size: 13px;
-  color: var(--text-dim);
+  color: var(--text);
 }
 
 .panel-title {
   color: var(--text);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .edit-label {

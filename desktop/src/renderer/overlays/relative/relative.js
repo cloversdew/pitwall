@@ -1,17 +1,17 @@
 import { connectTelemetry, createOverlayFrame } from '/shared/overlay-client.js';
-import { SESSION_NAMES, carLabel, lapTime, sessionProgress, setText } from '/shared/format.js';
+import { SESSION_NAMES, carLabel, lapTime, sessionProgress, setData, setText } from '/shared/format.js';
 
 /** Shown while arranging the overlay with no telemetry available. */
 const PLACEHOLDER = {
   session: { type: 'race', flag: 'none', track: '', timeLeftMs: -1, totalLaps: 12, completedLaps: 3 },
   rows: [
-    { position: 4, driver: 'Driver ahead', model: 'car_model', gap: 3.4, lastLapMs: 104512 },
-    { position: 5, driver: 'Driver ahead', model: 'car_model', gap: 1.9, lastLapMs: 104873 },
-    { position: 6, driver: 'Driver ahead', model: 'car_model', gap: 0.6, lastLapMs: 105021 },
-    { position: 7, driver: 'You', model: 'car_model', gap: 0, isFocus: true, lastLapMs: 104790 },
-    { position: 8, driver: 'Driver behind', model: 'car_model', gap: -0.8, lastLapMs: 105310 },
-    { position: 9, driver: 'Driver behind', model: 'car_model', gap: -2.2, lastLapMs: 105644 },
-    { position: 10, driver: 'Driver behind', model: 'car_model', gap: -4.1, lastLapMs: 0, inPit: true },
+    { position: 4, driver: 'Driver ahead', model: 'car_model', tint: 1, gap: 3.4, lastLapMs: 104512 },
+    { position: 5, driver: 'Driver ahead', model: 'car_model', tint: 2, gap: 1.9, lastLapMs: 104873 },
+    { position: 6, driver: 'Driver ahead', model: 'car_model', tint: 0, gap: 0.6, lastLapMs: 105021 },
+    { position: 7, driver: 'You', model: 'car_model', tint: 0, gap: 0, isFocus: true, lastLapMs: 104790 },
+    { position: 8, driver: 'Driver behind', model: 'car_model', tint: 3, gap: -0.8, lastLapMs: 105310 },
+    { position: 9, driver: 'Driver behind', model: 'car_model', tint: 1, gap: -2.2, lastLapMs: 105644 },
+    { position: 10, driver: 'Driver behind', model: 'car_model', tint: 2, gap: -4.1, lastLapMs: 0, inPit: true },
   ],
 };
 
@@ -77,7 +77,7 @@ function ensureSlots(count) {
   for (let i = 0; i < count; i++) {
     const el = document.createElement('li');
     const cells = {};
-    for (const name of ['pos', 'name', 'car', 'lap', 'gap']) {
+    for (const name of ['pos', 'mark', 'name', 'car', 'lap', 'gap']) {
       cells[name] = document.createElement('span');
       cells[name].className = name;
       el.append(cells[name]);
@@ -100,6 +100,7 @@ function renderRow(slot, row) {
     slot.el.className = className;
   }
 
+  setData(slot.el, 'tint', row.tint || 0);
   setCell(slot, 'pos', row.position > 0 ? String(row.position) : '');
   setCell(slot, 'name', row.driver || 'Unknown driver');
   setCell(slot, 'car', carLabel(row.model));

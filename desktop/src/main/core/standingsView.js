@@ -1,6 +1,7 @@
 'use strict';
 
 const { computePositions, totalDistance } = require('./standings');
+const { carTints } = require('./carTint');
 
 /** Floor for the distance/speed fallback so a stationary car does not produce absurd gaps. */
 const MIN_REFERENCE_SPEED = 20; // m/s
@@ -43,11 +44,13 @@ function buildStandings(snapshot, tracker, { rows = 12 } = {}) {
   const fastestMs = ordered.reduce(
     (best, car) => (car.bestLapMs > 0 && (best === 0 || car.bestLapMs < best) ? car.bestLapMs : best), 0);
 
+  const tintOf = carTints(cars);
   const all = ordered.map((car) => ({
     carId: car.id,
     position: positions.get(car.id),
     driver: car.driver,
     model: car.model,
+    tint: tintOf(car.model),
     isFocus: car.id === focus.id,
     inPit: car.inPitLane || car.inPitBox,
     finished: Boolean(car.finished),

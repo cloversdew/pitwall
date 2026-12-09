@@ -21,7 +21,7 @@ const ctx = canvas.getContext('2d');
 const colors = {
   throttle: cssColor('--throttle'),
   brake: cssColor('--brake'),
-  grid: 'rgba(255, 255, 255, 0.08)',
+  grid: 'rgba(255, 255, 255, 0.16)',
 };
 
 // Draw at the display's pixel density so the lines stay crisp when scaled.
@@ -52,6 +52,12 @@ startOverlay({
     // Digits do not glide.
     setText($('gear'), gearLabel(data.inputs.gear));
     setText($('speed'), String(Math.round(data.inputs.speedKmh)));
+    for (const pedal of ['throttle', 'brake', 'clutch']) {
+      const percent = Math.round(data.inputs[pedal] * 100);
+      const number = $(`num-${pedal}`);
+      setText(number, String(percent));
+      number.classList.toggle('on', percent > 0);
+    }
     renderErs(data.inputs.ers);
   },
   animate: (now) => {
@@ -118,15 +124,21 @@ function drawTrace({ a, b, k, time }) {
   const h = CSS_HEIGHT;
   ctx.clearRect(0, 0, w, h);
 
+  // A fixed grid behind the traces: quarters of the pedal and of the time shown.
   ctx.strokeStyle = colors.grid;
   ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
   ctx.beginPath();
   for (const level of [0.25, 0.5, 0.75]) {
     const y = Math.round(h * level) + 0.5;
     ctx.moveTo(0, y);
     ctx.lineTo(w, y);
+    const x = Math.round(w * level) + 0.5;
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
   }
   ctx.stroke();
+  ctx.setLineDash([]);
 
   const pad = 2; // keeps a full-throttle line inside the canvas
   const yOf = (value) => pad + (1 - value) * (h - 2 * pad);

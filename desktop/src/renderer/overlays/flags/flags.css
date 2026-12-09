@@ -1,31 +1,56 @@
+/* A marshal's light panel: rows of lamps in the colour of the flag, as a
+   frame around the message and as a block at the left. */
 .flag {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  width: 400px;
-  height: 60px;
-  padding: 0 16px 0 0;
-  box-sizing: border-box;
-  border: 2px solid var(--flag-color, transparent);
+  width: 402px;
+  height: 66px;
+  padding-left: 96px;
+  background: #08090a;
 }
 
-.swatch {
-  flex: none;
-  align-self: stretch;
-  width: 76px;
+/* Every lamp of the panel, lit in the flag's colour... */
+.flag::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
   background: var(--flag-color, transparent);
+  -webkit-mask: radial-gradient(circle, #000 1.9px, transparent 2.3px) 0 0 / 6px 6px;
+  mask: radial-gradient(circle, #000 1.9px, transparent 2.3px) 0 0 / 6px 6px;
+}
+
+/* ...and the dark window the message sits in, which leaves two rows of
+   lamps all round and a block of them at the left. */
+.flag::after {
+  content: "";
+  position: absolute;
+  inset: 15px 15px 15px 87px;
+  background: #08090a;
+}
+
+.text {
+  position: relative;
+  z-index: 1;
 }
 
 .flag-title {
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--flag-color, var(--text));
 }
 
 .flag-detail {
-  margin-top: 5px;
-  font-size: 13px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 400;
   color: var(--text-dim);
+}
+
+/* The swatch of the old banner is now the lamp block; nothing to draw. */
+.swatch {
+  display: none;
 }
 
 /* The edit bar covers the top of this short overlay: keep the title readable below it. */
@@ -34,34 +59,30 @@ body.edit-mode .flag-detail {
 }
 
 body.edit-mode .flag-title {
-  margin-top: 24px;
+  margin-top: 22px;
 }
 
 .flag[data-flag="yellow"] { --flag-color: var(--flag-yellow); }
 .flag[data-flag="blue"] { --flag-color: var(--flag-blue); }
 .flag[data-flag="white"] { --flag-color: var(--flag-white); }
-.flag[data-flag="black"] { --flag-color: #6a6a6a; }
+.flag[data-flag="black"] { --flag-color: #8a8a8a; }
 .flag[data-flag="penalty"] { --flag-color: #ff7a1a; }
 .flag[data-flag="checkered"] { --flag-color: var(--flag-white); }
 
-.flag[data-flag="black"] .swatch {
-  background: #000;
+/* Chequered: every other square of lamps is dark. */
+.flag[data-flag="checkered"]::before {
+  background: conic-gradient(#f2f2f2 25%, #2a2a2a 0 50%, #f2f2f2 0 75%, #2a2a2a 0) 0 0 / 24px 24px;
 }
 
-.flag[data-flag="checkered"] .swatch {
-  background:
-    conic-gradient(#f2f2f2 25%, #111 0 50%, #f2f2f2 0 75%, #111 0) 0 0 / 20px 20px;
-}
-
-/* A yellow asks for attention: a slow pulse of the swatch, nothing frantic. */
-.flag[data-flag="yellow"] .swatch {
+/* A yellow asks for attention: the lamps pulse slowly, nothing frantic. */
+.flag[data-flag="yellow"]::before {
   animation: flag-pulse 1.2s ease-in-out infinite;
 }
 
 @keyframes flag-pulse {
-  50% { opacity: 0.45; }
+  50% { opacity: 0.4; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flag[data-flag="yellow"] .swatch { animation: none; }
+  .flag[data-flag="yellow"]::before { animation: none; }
 }

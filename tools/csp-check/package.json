@@ -1,0 +1,12 @@
+{
+  "name": "csp-check",
+  "private": true,
+  "description": "Runs the Pitwall CSP Lua app against a mock of the CSP API and a simulated race",
+  "scripts": {
+    "check": "node run.js ../../csp/Pitwall out"
+  },
+  "devDependencies": {
+    "fengari": "^0.1.4",
+    "luaparse": "^0.3.1"
+  }
+}

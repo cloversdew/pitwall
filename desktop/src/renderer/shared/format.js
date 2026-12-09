@@ -45,3 +45,9 @@ export function sessionProgress(session) {
 export function setText(el, text) {
   if (el.textContent !== text) el.textContent = text;
 }
+
+/** Sets a data attribute only when it changed (attributes drive the styling). */
+export function setData(el, name, value) {
+  const text = String(value);
+  if (el.dataset[name] !== text) el.dataset[name] = text;
+}

@@ -1,6 +1,7 @@
 'use strict';
 
 const { computePositions, totalDistance } = require('./standings');
+const { carTints } = require('./carTint');
 
 /** Floor for the distance/speed fallback so a stationary car does not produce absurd gaps. */
 const MIN_REFERENCE_SPEED = 20; // m/s
@@ -60,6 +61,7 @@ function buildRelative(snapshot, tracker, { rowsAhead = 3, rowsBehind = 3 } = {}
   ahead.sort((a, b) => a.d - b.d); // nearest first
   behind.sort((a, b) => b.d - a.d); // nearest first
 
+  const tintOf = carTints(cars);
   const toRow = ({ car, d }) => {
     const { gap, estimated } = gapTo(car, d, focus, tracker, snapshot);
     return {
@@ -67,6 +69,7 @@ function buildRelative(snapshot, tracker, { rowsAhead = 3, rowsBehind = 3 } = {}
       position: positions.get(car.id) || 0,
       driver: car.driver,
       model: car.model,
+      tint: tintOf(car.model),
       gap,
       estimated,
       isFocus: false,
@@ -92,6 +95,7 @@ function buildRelative(snapshot, tracker, { rowsAhead = 3, rowsBehind = 3 } = {}
       position: positions.get(focus.id) || 0,
       driver: focus.driver,
       model: focus.model,
+      tint: tintOf(focus.model),
       gap: 0,
       estimated: false,
       isFocus: true,
