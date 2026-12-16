@@ -1,10 +1,10 @@
 # Pitwall
 
 Race overlays for **Assetto Corsa**, drawn inside the game by
-[Custom Shaders Patch](https://acstuff.club/patch/). Nine overlays you can
+[Custom Shaders Patch](https://acstuff.club/patch/). Ten overlays you can
 switch on, drag into place and resize; no extra program runs beside the game.
 
-![The nine overlays](docs/images/pitwall.png)
+![The ten overlays](docs/images/pitwall.png)
 
 *Drawn by the project's test rig from a simulated race, not a screenshot of
 the game. Names are made up.*
@@ -16,12 +16,13 @@ the game. Names are made up.*
 | Relative | The cars around you on the road, nearest in the middle, with live time gaps and their last lap. Names turn red for a car a lap ahead of you and blue for one a lap behind |
 | Standings | The classification with the gap to the leader, best and last laps; the session's fastest lap in purple. When the field does not fit: the leaders, then the cars around you |
 | Track map | The circuit with every car on it, numbered by position and coloured by car model |
-| Inputs | A four-second graph of throttle and brake with what each pedal reads now, gear, speed and the steering wheel. In a hybrid car also a strip with the battery, how much of it you can use this lap, and the deploy, regen and MGU-H settings |
-| Delta | A dial with the time ahead of (green) or behind (red) your best lap of the session, beside this lap, the best and the last |
+| Inputs | A four-second graph of throttle and brake, a bar for each pedal (clutch, brake, throttle) with what it reads now, gear, speed and the steering wheel |
+| Boost | For a hybrid car: what is left of this lap's deployment allowance and the battery as two bars, each with a tick and a figure for where it stood when the last lap ended, and the deploy, regen and MGU-H settings |
+| Delta | The time ahead of (green) or behind (red) your best lap of the session, as a number over a bar that grows from its middle, with the best lap, the last lap and the time this lap is heading for |
 | Fuel | What is in the tank, fuel per lap, laps of fuel left, and whether it reaches the flag or how much to add |
 | Tyres | Temperature across each tread (inner, middle, outer), core temperature, pressure and life. Colours are measured against the temperature the compound works best at |
 | Radar | The cars within about two car lengths, drawn around yours, with a red edge on the side where one is alongside |
-| Flags | A marshal's light panel in the colour of the flag while one is out |
+| Flags | A block in the colour of the flag while one is out, with what it asks of you |
 
 In the Relative and Standings every car has a slanted stripe in the colour of
 its model, and gaps that are still estimates (no timing history yet) are dimmed.
@@ -47,19 +48,20 @@ The Pitwall window has a tick box and a size slider for every overlay.
 
 - **Move** an overlay by dragging it. The game remembers which overlays are
   open, where they are and how big.
-- **Radar and Flags** stay hidden until there is something to show. Hover the
-  mouse over where one is to see its outline.
+- **Radar, Flags and Boost** stay hidden until there is something to show
+  (Boost: until you drive a hybrid car). Hover the mouse over where one is to
+  see its outline.
 - **Relative**: how many cars to show ahead and behind (1 to 6 each).
 - **Standings**: how many rows (3 to 30).
-- **Delta**: how many seconds fill half the dial (1 to 5).
+- **Delta**: how many seconds fill half the bar (1 to 5).
 
 ## Good to know
 
 - **Fuel** needs about a quarter of a lap for a first estimate (dimmed) and a
   whole clean lap for a measured figure. Laps with a pit stop do not count.
-- **The hybrid bar** takes a full battery to hold one lap's deployment
-  allowance, as the hybrid cars that ship with the game do. On a car with a
-  different battery the dark "usable this lap" part is off in proportion.
+- **Boost**: "This lap" is what is left of the deployment allowance the car
+  has for one lap; a car without such an allowance shows only the battery.
+  The "Last lap" figures start after your first full lap.
 - **Delta** compares with your best lap of the current session, so it starts
   after your first timed lap.
 - **Text** is set in Bahnschrift, which ships with Windows 10 and 11.

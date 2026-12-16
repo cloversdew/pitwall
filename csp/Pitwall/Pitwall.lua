@@ -11,6 +11,7 @@ local relative = require('relative')
 local standings = require('standings')
 local trackmap = require('trackmap')
 local inputs = require('inputs')
+local boost = require('boost')
 local delta = require('delta')
 local fuel = require('fuel')
 local tyres = require('tyres')
@@ -23,6 +24,7 @@ local OVERLAYS = {
   { id = 'standings', name = 'Standings', scaleKey = 'scaleStandings' },
   { id = 'trackmap', name = 'Track map', scaleKey = 'scaleTrackmap' },
   { id = 'inputs', name = 'Inputs', scaleKey = 'scaleInputs' },
+  { id = 'boost', name = 'Boost', scaleKey = 'scaleBoost' },
   { id = 'delta', name = 'Delta', scaleKey = 'scaleDelta' },
   { id = 'fuel', name = 'Fuel', scaleKey = 'scaleFuel' },
   { id = 'tyres', name = 'Tyres', scaleKey = 'scaleTyres' },
@@ -32,7 +34,7 @@ local OVERLAYS = {
 
 local DEFAULTS = {
   scaleRelative = 1, scaleStandings = 1, scaleTrackmap = 1, scaleInputs = 1, scaleDelta = 1,
-  scaleFuel = 1, scaleTyres = 1, scaleRadar = 1, scaleFlags = 1,
+  scaleFuel = 1, scaleTyres = 1, scaleRadar = 1, scaleFlags = 1, scaleBoost = 1,
   relativeAhead = 3, relativeBehind = 3, standingsRows = 12, deltaRange = 2,
 }
 
@@ -55,6 +57,7 @@ end
 function script.update(dt)
   state.update(dt)
   inputs.update(dt)
+  boost.update(dt)
   fuel.update(dt)
 end
 
@@ -62,6 +65,7 @@ function script.windowRelative(dt) show(relative, 'scaleRelative', dt) end
 function script.windowStandings(dt) show(standings, 'scaleStandings', dt) end
 function script.windowTrackmap(dt) show(trackmap, 'scaleTrackmap', dt) end
 function script.windowInputs(dt) show(inputs.draw, 'scaleInputs', dt) end
+function script.windowBoost(dt) show(boost.draw, 'scaleBoost', dt) end
 function script.windowDelta(dt) show(delta, 'scaleDelta', dt) end
 function script.windowFuel(dt) show(fuel.draw, 'scaleFuel', dt) end
 function script.windowTyres(dt) show(tyres, 'scaleTyres', dt) end
@@ -89,12 +93,12 @@ function script.windowMain(dt)
     if changed then set(overlay.scaleKey, math.floor(percent / 5 + 0.5) * 5 / 100) end
   end
 
-  ui.text('Radar and Flags stay hidden until there is something to show.')
+  ui.text('Radar, Flags and Boost stay hidden until there is something to show.')
   ui.text('Hover over where one is to see its outline.')
 
   ui.separator()
   count('Relative: cars ahead', 'relativeAhead', 1, 6)
   count('Relative: cars behind', 'relativeBehind', 1, 6)
   count('Standings: rows', 'standingsRows', 3, 30)
-  count('Delta: seconds for half the dial', 'deltaRange', 1, 5)
+  count('Delta: seconds for half the bar', 'deltaRange', 1, 5)
 end

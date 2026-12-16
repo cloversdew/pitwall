@@ -1,14 +1,17 @@
--- Flags: a marshal's light panel in the colour of the flag while one is out.
--- Nothing otherwise.
+-- Flags: the flag that is out as a block of its colour at the left of a
+-- panel, with what it asks of you beside it. Nothing otherwise.
 
 local draw = require('draw')
 local theme = require('theme')
 local state = require('state')
 
 local WIDTH, HEIGHT = 396, 68
-local PITCH = 8 -- distance between lamps
-local LAMP = 4
-local EDGE = 4 -- from the edge of the panel to the first lamp
+local FOOT = 72                -- width of the flag along the bottom edge
+local LEAN = HEIGHT * 0.25     -- how far its top reaches past its foot: the lean of the stripes on the tables
+local STRAIGHT = 40            -- up to here the flag is a plain rectangle with the panel's round corners
+local GAP, STRIPE = 8, 6       -- a narrow stripe follows the flag
+local TEXT = FOOT + LEAN + GAP + STRIPE + 13
+local ROWS, COLUMNS = 4, 4     -- squares of the chequered flag
 
 local MESSAGES = {
   yellow = { 'Yellow flag', 'Incident ahead: no overtaking' },
@@ -19,22 +22,35 @@ local MESSAGES = {
   checkered = { 'Chequered flag', 'Session over' },
 }
 
-local body = draw.rgb(8, 9, 10)
-local darkLamp = draw.rgb(42, 42, 42)
+local body = draw.rgb(27, 28, 31)
+local black = draw.rgb(0, 0, 0)
+local dark = draw.rgb(15, 16, 18) -- the dark squares of the chequered flag
 
---- The lamps: two rows all round the message and a block at the left.
-local function lamps(color, pulse, chequered)
-  local lit = pulse < 1 and draw.alpha(color, pulse) or color
-  local columns = math.floor((WIDTH - EDGE * 2 - LAMP) / PITCH) + 1
-  local lines = math.floor((HEIGHT - EDGE * 2 - LAMP) / PITCH) + 1
-  for column = 0, columns - 1 do
-    for line = 0, lines - 1 do
-      local inWindow = column >= 11 and column < columns - 2 and line >= 2 and line < lines - 2
-      if not inWindow then
-        local lampColor = lit
-        if chequered and (math.floor(column / 2) + math.floor(line / 2)) % 2 == 1 then lampColor = darkLamp end
-        local x, y = EDGE + column * PITCH, EDGE + line * PITCH
-        draw.rect(x, y, x + LAMP, y + LAMP, lampColor, 2)
+--- Where a line leaning like the flag's edge is at height y, if it meets the bottom edge at x.
+local function lean(x, y)
+  return x + (HEIGHT - y) * LEAN / HEIGHT
+end
+
+--- The flag: a block with a leaning right edge, round at the panel's corners.
+local function block(color)
+  draw.rect(0, 0, STRAIGHT, HEIGHT, color, theme.radius, ui.CornerFlags.Left)
+  draw.quad(STRAIGHT - 1, 0, lean(FOOT, 0), 0, FOOT, HEIGHT, STRAIGHT - 1, HEIGHT, color)
+end
+
+--- The dark squares of the chequered flag, leaning with it.
+local function squares()
+  local rowHeight, columnWidth = HEIGHT / ROWS, FOOT / COLUMNS
+  for row = 0, ROWS - 1 do
+    local top, bottom = row * rowHeight, (row + 1) * rowHeight
+    for column = (row + 1) % 2, COLUMNS - 1, 2 do
+      local left, right = column * columnWidth, (column + 1) * columnWidth
+      if column == 0 then
+        -- The first column starts at the panel's straight left edge.
+        local corner = row == 0 and ui.CornerFlags.TopLeft or row == ROWS - 1 and ui.CornerFlags.BottomLeft or nil
+        draw.rect(0, top, 10, bottom, dark, corner and theme.radius or 0, corner)
+        draw.quad(9, top, lean(right, top), top, lean(right, bottom), bottom, 9, bottom, dark)
+      else
+        draw.quad(lean(left, top), top, lean(right, top), top, lean(right, bottom), bottom, lean(left, bottom), bottom, dark)
       end
     end
   end
@@ -50,12 +66,23 @@ return function(dt, settings)
     return
   end
 
-  local color = theme.flags[flag]
+  local color = flag == 'black' and black or theme.flags[flag]
+  -- A black flag would vanish into the panel: a white stripe gives it its edge.
+  local stripe = flag == 'black' and theme.flags.white or color
+  if flag == 'yellow' then
+    -- A yellow asks for attention: it dims and brightens slowly.
+    local level = 0.85 + 0.15 * math.cos(state.clock * math.pi / 0.6)
+    color = rgbm(body.r + (color.r - body.r) * level, body.g + (color.g - body.g) * level,
+      body.b + (color.b - body.b) * level, 1)
+    stripe = color
+  end
+
   draw.rect(0, 0, WIDTH, HEIGHT, body, theme.radius)
-  -- A yellow asks for attention: the lamps pulse slowly.
-  local pulse = flag == 'yellow' and 0.7 + 0.3 * math.cos(state.clock * math.pi / 0.6) or 1
-  lamps(color, pulse, flag == 'checkered')
+  block(color)
+  if flag == 'checkered' then squares() end
+  local stripeFoot = FOOT + GAP
+  draw.quad(lean(stripeFoot, 0), 0, lean(stripeFoot + STRIPE, 0), 0, stripeFoot + STRIPE, HEIGHT, stripeFoot, HEIGHT, stripe)
   draw.frame(0, 0, WIDTH, HEIGHT, theme.panelEdge, theme.radius, 1)
-  draw.text(message[1], 18, 100, 16, WIDTH - 24, 36, draw.LEFT, color, draw.fonts.semi)
-  draw.text(message[2], 13, 100, 36, WIDTH - 24, 52, draw.LEFT, theme.dim, draw.fonts.regular)
+  draw.text(message[1], 18, TEXT, 13, WIDTH - 16, 37, draw.LEFT, theme.text, draw.fonts.semi)
+  draw.text(message[2], 13, TEXT, 37, WIDTH - 16, 53, draw.LEFT, theme.dim, draw.fonts.regular)
 end

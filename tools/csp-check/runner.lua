@@ -266,9 +266,17 @@ local function toSvg(list, width, height)
   local out, defs = {}, {}
   for _, op in ipairs(list) do
     local kind = op[1]
-    if kind == 'rect' then
+    if kind == 'rect' and op[8] ~= 15 and op[7] > 0 then
+      -- Only some corners are round: a path, corner by corner.
+      local x1, y1, x2, y2 = op[2], op[3], op[4], op[5]
+      local function radius(flag) return math.floor(op[8] / flag) % 2 == 1 and op[7] or 0 end
+      local tl, tr, bl, br = radius(1), radius(2), radius(4), radius(8)
+      out[#out + 1] = string.format('<path d="M%.2f,%.2f H%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f V%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f H%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f V%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f Z" fill="%s"/>',
+        x1 + tl, y1, x2 - tr, tr, tr, x2, y1 + tr, y2 - br, br, br, x2 - br, y2, x1 + bl, bl, bl, x1, y2 - bl,
+        y1 + tl, tl, tl, x1 + tl, y1, op[6])
+    elseif kind == 'rect' then
       out[#out + 1] = string.format('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="%.2f" fill="%s"/>',
-        op[2], op[3], op[4] - op[2], op[5] - op[3], op[8] == 15 and op[7] or op[7] * 0.5, op[6])
+        op[2], op[3], op[4] - op[2], op[5] - op[3], op[7], op[6])
     elseif kind == 'frame' then
       out[#out + 1] = string.format('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="%.2f" fill="none" stroke="%s" stroke-width="%.2f"/>',
         op[2], op[3], op[4] - op[2], op[5] - op[3], op[7], op[6], op[8])
@@ -304,7 +312,7 @@ local function toSvg(list, width, height)
     math.ceil(width), math.ceil(height), width, height, table.concat(defs), table.concat(out, '\n'))
 end
 
-local WINDOWS = { 'Relative', 'Standings', 'Trackmap', 'Inputs', 'Delta', 'Fuel', 'Tyres', 'Radar', 'Flags' }
+local WINDOWS = { 'Relative', 'Standings', 'Trackmap', 'Inputs', 'Boost', 'Delta', 'Fuel', 'Tyres', 'Radar', 'Flags' }
 local report = {}
 
 local function drawAll(tag, dt)
