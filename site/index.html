@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitwall: race overlays drawn inside Assetto Corsa</title>
+<meta name="description" content="Ten race overlays for Assetto Corsa, drawn inside the game by Custom Shaders Patch. No extra program runs beside the game.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101113'/%3E%3Cpath d='M15 6h7l-5 20h-7z' fill='%23f6c12f'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="speculationrules">{"prerender": [{"where": {"selector_matches": "a[href$='.html']"}, "eagerness": "moderate"}]}</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Pitwall, overview">
+      <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M5 0h7L7 20H0z" fill="#f6c12f"/></svg>
+      Pitwall
+    </a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="index.html" aria-current="page">Overview<span class="tab-mark" aria-hidden="true"></span></a>
+      <a href="in-game.html">In-game</a>
+      <a href="overlays.html">Overlays</a>
+      <a href="install.html">Install</a>
+      <a href="status.html">Status</a>
+    </nav>
+    <a class="button button-primary button-small" href="download.html">Download</a>
+  </div>
+</header>
+
+<main>
+
+  <div class="hero">
+    <div class="wrap">
+      <h1 class="display">Your pit wall, inside the game</h1>
+      <div class="hero-row">
+        <p class="hero-sub">Ten overlays for Assetto Corsa that you switch on, drag into place and resize. Custom Shaders Patch draws them inside the game, so no extra program runs beside it.</p>
+        <div class="hero-cta">
+          <div class="actions">
+            <a class="button button-primary" href="download.html">Get Pitwall</a>
+            <a class="button button-quiet" href="https://github.com/cloversdew/pitwall">Source on GitHub</a>
+          </div>
+          <p class="small">Needs Assetto Corsa with Custom Shaders Patch, on Windows 10 or 11</p>
+        </div>
+      </div>
+
+      <figure>
+        <div class="stage hero-stage">
+          <div class="comp-a">
+            <div class="comp-row" style="gap: 12px">
+              <div style="flex: 612 1 0%"><img src="overlays/standings.png" width="612" height="284" alt="Standings overlay: eight cars with gap to the leader, best and last laps"></div>
+              <div style="flex: 512 1 0%"><img src="overlays/relative.png" width="512" height="264" alt="Relative overlay: the cars around you with time gaps"></div>
+            </div>
+            <div class="comp-row" style="gap: 24px">
+              <div style="flex: 468 1 0%"><img src="overlays/inputs.png" width="468" height="96" alt="Inputs overlay: gear, speed, steering wheel, pedal graph and a bar for each pedal"></div>
+              <div style="flex: 340 1 0%"><img src="overlays/fuel.png" width="340" height="168" alt="Fuel overlay: fuel in the tank, per lap, laps left"></div>
+              <div style="flex: 280 1 0%"><img src="overlays/tyres.png" width="280" height="192" alt="Tyres overlay: temperature, pressure and life of each tyre"></div>
+            </div>
+          </div>
+
+          <div class="comp-b">
+            <img src="overlays/relative.png" width="512" height="264" alt="Relative overlay: the cars around you with time gaps">
+            <div class="pair">
+              <img src="overlays/fuel.png" width="340" height="168" alt="Fuel overlay: fuel in the tank, per lap, laps left">
+              <img src="overlays/radar.png" width="160" height="216" alt="Radar overlay: a car alongside on the right">
+            </div>
+          </div>
+
+          <div class="comp-c">
+            <img src="overlays/fuel.png" width="340" height="168" alt="Fuel overlay: fuel in the tank, per lap, laps left">
+            <img src="overlays/tyres.png" width="280" height="192" alt="Tyres overlay: temperature, pressure and life of each tyre">
+          </div>
+        </div>
+        <figcaption class="small stage-note">Drawn by the project's test rig from a simulated race, not a screenshot of the game. Names are made up.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Nothing runs beside the game</h2>
+        <p class="lead">Custom Shaders Patch lets an app draw straight into the game's own picture. Pitwall is such an app, so there is no second program sharing the graphics card with the game.</p>
+      </div>
+
+      <ul class="cards">
+        <li class="card">
+          <p class="small">Needs</p>
+          <h3>Custom Shaders Patch, nothing else</h3>
+        </li>
+        <li class="card">
+          <p class="small">Works in</p>
+          <h3>Exclusive fullscreen and VR</h3>
+        </li>
+        <li class="card">
+          <p class="small">In OBS</p>
+          <h3>Part of the game capture</h3>
+        </li>
+      </ul>
+      <p class="section-foot"><a class="more-link" href="in-game.html">How it compares with desktop overlays <span aria-hidden="true">&rarr;</span></a></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Ten overlays</h2>
+        <p class="lead">Each has a tick box and a size slider in the Pitwall window.</p>
+      </div>
+
+      <ol class="index">
+        <li><a href="overlays.html#standings"><span class="pos">1</span><h3>Standings</h3><p>The classification with the gap to the leader, best and last laps</p></a></li>
+        <li><a href="overlays.html#relative"><span class="pos">2</span><h3>Relative</h3><p>The cars around you on the road, with live time gaps</p></a></li>
+        <li><a href="overlays.html#inputs"><span class="pos">3</span><h3>Inputs</h3><p>Throttle and brake, a bar for each pedal, gear, speed and the steering wheel</p></a></li>
+        <li><a href="overlays.html#delta"><span class="pos">4</span><h3>Delta</h3><p>The time ahead of or behind your best lap of the session, and the lap time you are heading for</p></a></li>
+        <li><a href="overlays.html#boost"><span class="pos">5</span><h3>Boost</h3><p>For a hybrid car: the battery and what is left of this lap's deployment</p></a></li>
+        <li><a href="overlays.html#fuel"><span class="pos">6</span><h3>Fuel</h3><p>What is in the tank, fuel per lap and laps of fuel left</p></a></li>
+        <li><a href="overlays.html#tyres"><span class="pos">7</span><h3>Tyres</h3><p>Temperature, pressure and life of each tyre</p></a></li>
+        <li><a href="overlays.html#track-map"><span class="pos">8</span><h3>Track map</h3><p>The circuit with every car on it</p></a></li>
+        <li><a href="overlays.html#radar"><span class="pos">9</span><h3>Radar</h3><p>The cars within about two car lengths, drawn around yours</p></a></li>
+        <li><a href="overlays.html#flags"><span class="pos">10</span><h3>Flags</h3><p>A block in the colour of the flag while one is out</p></a></li>
+      </ol>
+      <p class="section-foot"><a class="more-link" href="overlays.html">See all ten with pictures <span aria-hidden="true">&rarr;</span></a></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="closing">
+        <div class="closing-text">
+          <h2>Get Pitwall</h2>
+          <p class="lead">One zip from the releases page, extracted into your Assetto Corsa folder.</p>
+          <div class="actions">
+            <a class="button button-primary" href="download.html">Download</a>
+            <a class="button button-quiet" href="install.html">How to install</a>
+          </div>
+        </div>
+        <svg class="closing-mark" viewBox="0 0 300 320" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M80 0h28L28 320H0z" fill="#f6c12f"/>
+          <path d="M144 0h156v320H64z" fill="#f6c12f"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="index.html" aria-label="Pitwall, overview">
+        <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M5 0h7L7 20H0z" fill="#f6c12f"/></svg>
+        Pitwall
+      </a>
+      <nav class="foot-links" aria-label="Project links">
+        <a href="download.html">Download</a>
+        <a href="https://github.com/cloversdew/pitwall/releases">Releases</a>
+        <a href="https://github.com/cloversdew/pitwall">Source on GitHub</a>
+        <a href="https://github.com/cloversdew/pitwall/blob/main/docs/DESKTOP.md">Desktop app and OBS</a>
+      </nav>
+    </div>
+    <p class="small legal">Pitwall is an independent project. It is not affiliated with or endorsed by the makers of Assetto Corsa or Custom Shaders Patch; both names belong to their owners.</p>
+  </div>
+</footer>
+
+</body>
+</html>

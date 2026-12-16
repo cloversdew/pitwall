@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status: Pitwall</title>
+<meta name="description" content="What has been checked in the game and what has so far only been checked on a simulated race.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101113'/%3E%3Cpath d='M15 6h7l-5 20h-7z' fill='%23f6c12f'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="speculationrules">{"prerender": [{"where": {"selector_matches": "a[href$='.html']"}, "eagerness": "moderate"}]}</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Pitwall, overview">
+      <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M5 0h7L7 20H0z" fill="#f6c12f"/></svg>
+      Pitwall
+    </a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="index.html">Overview</a>
+      <a href="in-game.html">In-game</a>
+      <a href="overlays.html">Overlays</a>
+      <a href="install.html">Install</a>
+      <a href="status.html" aria-current="page">Status<span class="tab-mark" aria-hidden="true"></span></a>
+    </nav>
+    <a class="button button-primary button-small" href="download.html">Download</a>
+  </div>
+</header>
+
+<main>
+
+  <div class="page-head">
+    <div class="wrap split">
+      <div>
+        <h1>Where it stands</h1>
+        <p class="lead strong">The app loads and runs in the game. The current look, the tyre life reading and the sign of the delta have so far only been checked on a simulated race.</p>
+        <p class="more">What has and has not been checked is written down in the <a class="text-link" href="https://github.com/cloversdew/pitwall/blob/main/docs/ARCHITECTURE.md">architecture notes</a>, section 7.</p>
+      </div>
+
+      <dl class="facts">
+        <div>
+          <dt>Fuel</dt>
+          <dd>Needs about a quarter of a lap for a first estimate (dimmed) and a whole clean lap for a measured figure. Laps with a pit stop do not count.</dd>
+        </div>
+        <div>
+          <dt>Boost</dt>
+          <dd>"This lap" is what is left of the deployment allowance the car has for one lap; a car without such an allowance shows only the battery. The "Last lap" figures start after your first full lap.</dd>
+        </div>
+        <div>
+          <dt>Delta</dt>
+          <dd>Compares with your best lap of the current session, so it starts after your first timed lap.</dd>
+        </div>
+        <div>
+          <dt>Overlay text</dt>
+          <dd>Set in Bahnschrift, which ships with Windows 10 and 11.</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="closing">
+        <div class="closing-text">
+          <h2>Get Pitwall</h2>
+          <p class="lead">One zip from the releases page, extracted into your Assetto Corsa folder.</p>
+          <div class="actions">
+            <a class="button button-primary" href="download.html">Download</a>
+            <a class="button button-quiet" href="install.html">How to install</a>
+          </div>
+        </div>
+        <svg class="closing-mark" viewBox="0 0 300 320" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M80 0h28L28 320H0z" fill="#f6c12f"/>
+          <path d="M144 0h156v320H64z" fill="#f6c12f"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="index.html" aria-label="Pitwall, overview">
+        <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M5 0h7L7 20H0z" fill="#f6c12f"/></svg>
+        Pitwall
+      </a>
+      <nav class="foot-links" aria-label="Project links">
+        <a href="download.html">Download</a>
+        <a href="https://github.com/cloversdew/pitwall/releases">Releases</a>
+        <a href="https://github.com/cloversdew/pitwall">Source on GitHub</a>
+        <a href="https://github.com/cloversdew/pitwall/blob/main/docs/DESKTOP.md">Desktop app and OBS</a>
+      </nav>
+    </div>
+    <p class="small legal">Pitwall is an independent project. It is not affiliated with or endorsed by the makers of Assetto Corsa or Custom Shaders Patch; both names belong to their owners.</p>
+  </div>
+</footer>
+
+</body>
+</html>

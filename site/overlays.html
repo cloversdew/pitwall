@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ten overlays: Pitwall</title>
+<meta name="description" content="Standings, Relative, Inputs, Delta, Boost, Fuel, Tyres, Track map, Radar and Flags: what each Pitwall overlay shows.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101113'/%3E%3Cpath d='M15 6h7l-5 20h-7z' fill='%23f6c12f'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="speculationrules">{"prerender": [{"where": {"selector_matches": "a[href$='.html']"}, "eagerness": "moderate"}]}</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Pitwall, overview">
+      <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M5 0h7L7 20H0z" fill="#f6c12f"/></svg>
+      Pitwall
+    </a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="index.html">Overview</a>
+      <a href="in-game.html">In-game</a>
+      <a href="overlays.html" aria-current="page">Overlays<span class="tab-mark" aria-hidden="true"></span></a>
+      <a href="install.html">Install</a>
+      <a href="status.html">Status</a>
+    </nav>
+    <a class="button button-primary button-small" href="download.html">Download</a>
+  </div>
+</header>
+
+<main>
+
+  <div class="page-head">
+    <div class="wrap">
+      <div class="section-head">
+        <h1>Ten overlays</h1>
+        <div>
+          <p class="lead">Each has a tick box and a size slider in the Pitwall window. In the Relative and Standings every car has a slanted stripe in the colour of its model, and gaps that are still estimates are dimmed.</p>
+          <p class="small" style="margin-top: 12px">The pictures are drawn by the project's test rig from a simulated race. They are not screenshots of the game.</p>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <article class="tile t-7" id="standings">
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Standings overlay, drawn from a simulated race"><img src="overlays/standings.png" width="612" height="284" alt="Standings: eight cars with model stripe, car, gap, best and last lap; your row in gold"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">1</span>Standings</h2>
+            <p>The classification with the gap to the leader, best and last laps; the session's fastest lap in purple. When the field does not fit: the leaders, then the cars around you.</p>
+            <p class="small">Set how many rows, 3 to 30</p>
+          </div>
+        </article>
+
+        <article class="tile t-5" id="relative">
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Relative overlay, drawn from a simulated race"><img src="overlays/relative.png" width="512" height="264" alt="Relative: seven cars around you with last lap and time gap; your row in gold"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">2</span>Relative</h2>
+            <p>The cars around you on the road, nearest in the middle, with live time gaps and their last lap. Names turn red for a car a lap ahead of you and blue for one a lap behind.</p>
+            <p class="small">Set how many cars ahead and behind, 1 to 6 each</p>
+          </div>
+        </article>
+
+        <article class="tile t-6" id="inputs">
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Inputs overlay, drawn from a simulated race"><img src="overlays/inputs.png" width="468" height="96" alt="Inputs: gear 3, 139 km/h, steering wheel, throttle and brake graph, and three pedal bars with the brake at 40" loading="lazy"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">3</span>Inputs</h2>
+            <p>A four-second graph of throttle and brake, a bar for each pedal (clutch, brake, throttle) with what it reads now, gear, speed and the steering wheel.</p>
+          </div>
+        </article>
+
+        <article class="tile t-6" id="delta">
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Delta overlay, drawn from a simulated race"><img src="overlays/delta.png" width="420" height="104" alt="Delta: minus 0.099 in green over a bar, with the best lap, the last lap and the predicted lap time" loading="lazy"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">4</span>Delta</h2>
+            <p>The time ahead of (green) or behind (red) your best lap of the session, as a number over a bar that grows from its middle, with the best lap, the last lap and the time this lap is heading for.</p>
+            <p class="small">Set how many seconds fill half the bar, 1 to 5</p>
+          </div>
+        </article>
+
+        <article class="tile t-4 t-row" id="boost">
+          <div class="tile-stage"><img src="overlays/boost.png" width="340" height="108" alt="Boost: this lap's deployment at 37 percent and the battery at 62, with last lap's 34 and 62 beside them" loading="lazy"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">5</span>Boost</h2>
+            <p>For a hybrid car: what is left of this lap's deployment allowance and the battery as two bars, each with a tick and a figure for where it stood when the last lap ended, and the deploy, regen and MGU-H settings.</p>
+            <p class="small">Stays hidden unless the car has a hybrid system</p>
+          </div>
+        </article>
+
+        <article class="tile t-4" id="fuel">
+          <div class="tile-stage"><img src="overlays/fuel.png" width="340" height="168" alt="Fuel: 52.2 of 110 litres, 3.98 per lap, 13.1 laps left, enough to finish" loading="lazy"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">6</span>Fuel</h2>
+            <p>What is in the tank, fuel per lap, laps of fuel left, and whether it reaches the flag or how much to add.</p>
+          </div>
+        </article>
+
+        <article class="tile t-4" id="tyres">
+          <div class="tile-stage"><img src="overlays/tyres.png" width="280" height="192" alt="Tyres: four tyres with tread temperature bars, core temperature, pressure and life" loading="lazy"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">7</span>Tyres</h2>
+            <p>Temperature across each tread (inner, middle, outer), core temperature, pressure and life. Colours are measured against the temperature the compound works best at.</p>
+          </div>
+        </article>
+
+        <article class="tile t-6 t-pair" id="track-map">
+          <div class="tile-stage"><img src="overlays/trackmap.png" width="240" height="240" alt="Track map: the circuit outline with numbered car markers" loading="lazy"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">8</span>Track map</h2>
+            <p>The circuit with every car on it, numbered by position and coloured by car model.</p>
+          </div>
+        </article>
+
+        <article class="tile t-6 t-pair" id="radar">
+          <div class="tile-stage"><img src="overlays/radar.png" width="160" height="216" alt="Radar: your car in gold, a car alongside in red and a red edge on that side" loading="lazy"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">9</span>Radar</h2>
+            <p>The cars within about two car lengths, drawn around yours, with a red edge on the side where one is alongside.</p>
+            <p class="small">Stays hidden until there is something to show</p>
+          </div>
+        </article>
+
+        <article class="tile t-12" id="flags">
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Flags overlay, each flag drawn by the test rig">
+            <div class="flag-set">
+              <img src="overlays/flags.png" width="396" height="68" alt="Yellow flag: incident ahead, no overtaking" loading="lazy">
+              <img src="overlays/flag-blue.png" width="396" height="68" alt="Blue flag: a faster car is behind, let it by" loading="lazy">
+              <img src="overlays/flag-checkered.png" width="396" height="68" alt="Chequered flag: session over" loading="lazy">
+              <img src="overlays/flag-white.png" width="396" height="68" alt="White flag: last lap" loading="lazy">
+              <img src="overlays/flag-black.png" width="396" height="68" alt="Black flag: return to the pits" loading="lazy">
+              <img src="overlays/flag-penalty.png" width="396" height="68" alt="Penalty: serve your penalty in the pits" loading="lazy">
+            </div>
+          </div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">10</span>Flags</h2>
+            <p>A block in the colour of the flag while one is out, with what it asks of you.</p>
+            <p class="small">Stays hidden until there is something to show</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="closing">
+        <div class="closing-text">
+          <h2>Get Pitwall</h2>
+          <p class="lead">One zip from the releases page, extracted into your Assetto Corsa folder.</p>
+          <div class="actions">
+            <a class="button button-primary" href="download.html">Download</a>
+            <a class="button button-quiet" href="install.html">How to install</a>
+          </div>
+        </div>
+        <svg class="closing-mark" viewBox="0 0 300 320" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M80 0h28L28 320H0z" fill="#f6c12f"/>
+          <path d="M144 0h156v320H64z" fill="#f6c12f"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="index.html" aria-label="Pitwall, overview">
+        <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M5 0h7L7 20H0z" fill="#f6c12f"/></svg>
+        Pitwall
+      </a>
+      <nav class="foot-links" aria-label="Project links">
+        <a href="download.html">Download</a>
+        <a href="https://github.com/cloversdew/pitwall/releases">Releases</a>
+        <a href="https://github.com/cloversdew/pitwall">Source on GitHub</a>
+        <a href="https://github.com/cloversdew/pitwall/blob/main/docs/DESKTOP.md">Desktop app and OBS</a>
+      </nav>
+    </div>
+    <p class="small legal">Pitwall is an independent project. It is not affiliated with or endorsed by the makers of Assetto Corsa or Custom Shaders Patch; both names belong to their owners.</p>
+  </div>
+</footer>
+
+</body>
+</html>
