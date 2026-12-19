@@ -10,27 +10,27 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101113'/%3E%3Cpath d='M15 6h7l-5 20h-7z' fill='%23f6c12f'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
-<script type="speculationrules">{"prerender": [{"where": {"selector_matches": "a[href$='.html']"}, "eagerness": "moderate"}]}</script>
+<script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"selector_matches": "[href^='#']"}}]}, "eagerness": "moderate"}]}</script>
 </head>
 <body>
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Pitwall, overview">
+    <a class="brand" href="./" aria-label="Pitwall, overview">
       <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M5 0h7L7 20H0z" fill="#f6c12f"/></svg>
       Pitwall
     </a>
     <nav class="tabs" aria-label="Pages">
-      <a href="index.html">Overview</a>
-      <a href="in-game.html">In-game</a>
-      <a href="overlays.html" aria-current="page">Overlays<span class="tab-mark" aria-hidden="true"></span></a>
-      <a href="video.html">Video</a>
-      <a href="install.html">Install</a>
-      <a href="status.html">Status</a>
+      <a href="./">Overview</a>
+      <a href="in-game">In-game</a>
+      <a href="overlays" aria-current="page">Overlays<span class="tab-mark" aria-hidden="true"></span></a>
+      <a href="video">Video</a>
+      <a href="install">Install</a>
+      <a href="status">Status</a>
     </nav>
     <div class="nav-actions">
       <a class="button button-quiet button-small nav-source" href="https://github.com/cloversdew/pitwall">GitHub</a>
-      <a class="button button-primary button-small" href="download.html">Download</a>
+      <a class="button button-primary button-small" href="download">Download</a>
     </div>
   </div>
 </header>
@@ -49,7 +49,7 @@
 
       <div class="tiles">
         <article class="tile t-7" id="standings">
-          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Standings overlay, drawn from a simulated race"><img src="overlays/standings.png" width="612" height="284" alt="Standings: eight cars with model stripe, car, gap, best and last lap; your row in gold"></div>
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Standings overlay, drawn from a simulated race"><img src="media/standings.png" width="612" height="284" alt="Standings: eight cars with model stripe, car, gap, best and last lap; your row in gold"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">1</span>Standings</h2>
             <p>The classification with the gap to the leader, best and last laps; the session's fastest lap in purple. When the field does not fit: the leaders, then the cars around you.</p>
@@ -58,7 +58,7 @@
         </article>
 
         <article class="tile t-5" id="relative">
-          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Relative overlay, drawn from a simulated race"><img src="overlays/relative.png" width="512" height="264" alt="Relative: seven cars around you with last lap and time gap; your row in gold"></div>
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Relative overlay, drawn from a simulated race"><img src="media/relative.png" width="512" height="264" alt="Relative: seven cars around you with last lap and time gap; your row in gold"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">2</span>Relative</h2>
             <p>The cars around you on the road, nearest in the middle, with live time gaps and their last lap. Names turn red for a car a lap ahead of you and blue for one a lap behind.</p>
@@ -67,7 +67,7 @@
         </article>
 
         <article class="tile t-6" id="inputs">
-          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Inputs overlay, drawn from a simulated race"><img src="overlays/inputs.png" width="468" height="96" alt="Inputs: gear 3, 139 km/h, steering wheel, throttle and brake graph, and three pedal bars with the brake at 40" loading="lazy"></div>
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Inputs overlay, drawn from a simulated race"><img src="media/inputs.png" width="468" height="96" alt="Inputs: gear 3, 139 km/h, steering wheel, throttle and brake graph, and three pedal bars with the brake at 40" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">3</span>Inputs</h2>
             <p>A four-second graph of throttle and brake, a bar for each pedal (clutch, brake, throttle) with what it reads now, gear, speed and the steering wheel.</p>
@@ -75,7 +75,7 @@
         </article>
 
         <article class="tile t-6" id="delta">
-          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Delta overlay, drawn from a simulated race"><img src="overlays/delta.png" width="420" height="104" alt="Delta: minus 0.099 in green over a bar, with the best lap, the last lap and the predicted lap time" loading="lazy"></div>
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Delta overlay, drawn from a simulated race"><img src="media/delta.png" width="420" height="104" alt="Delta: minus 0.099 in green over a bar, with the best lap, the last lap and the predicted lap time" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">4</span>Delta</h2>
             <p>The time ahead of (green) or behind (red) your best lap of the session, as a number over a bar that grows from its middle, with the best lap, the last lap and the time this lap is heading for.</p>
@@ -84,7 +84,7 @@
         </article>
 
         <article class="tile t-4 t-row" id="boost">
-          <div class="tile-stage"><img src="overlays/boost.png" width="340" height="108" alt="Boost: this lap's deployment at 37 percent and the battery at 62, with last lap's 34 and 62 beside them" loading="lazy"></div>
+          <div class="tile-stage"><img src="media/boost.png" width="340" height="108" alt="Boost: this lap's deployment at 37 percent and the battery at 62, with last lap's 34 and 62 beside them" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">5</span>Boost</h2>
             <p>For a hybrid car: what is left of this lap's deployment allowance and the battery as two bars, each with a tick and a figure for where it stood when the last lap ended, and the deploy, regen and MGU-H settings.</p>
@@ -93,7 +93,7 @@
         </article>
 
         <article class="tile t-4" id="fuel">
-          <div class="tile-stage"><img src="overlays/fuel.png" width="340" height="168" alt="Fuel: 52.2 of 110 litres, 3.98 per lap, 13.1 laps left, enough to finish" loading="lazy"></div>
+          <div class="tile-stage"><img src="media/fuel.png" width="340" height="168" alt="Fuel: 52.2 of 110 litres, 3.98 per lap, 13.1 laps left, enough to finish" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">6</span>Fuel</h2>
             <p>What is in the tank, fuel per lap, laps of fuel left, and whether it reaches the flag or how much to add.</p>
@@ -101,7 +101,7 @@
         </article>
 
         <article class="tile t-4" id="tyres">
-          <div class="tile-stage"><img src="overlays/tyres.png" width="280" height="192" alt="Tyres: four tyres with tread temperature bars, core temperature, pressure and life" loading="lazy"></div>
+          <div class="tile-stage"><img src="media/tyres.png" width="280" height="192" alt="Tyres: four tyres with tread temperature bars, core temperature, pressure and life" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">7</span>Tyres</h2>
             <p>Temperature across each tread (inner, middle, outer), core temperature, pressure and life. Colours are measured against the temperature the compound works best at.</p>
@@ -109,7 +109,7 @@
         </article>
 
         <article class="tile t-6 t-pair" id="track-map">
-          <div class="tile-stage"><img src="overlays/trackmap.png" width="240" height="240" alt="Track map: the circuit outline with numbered car markers" loading="lazy"></div>
+          <div class="tile-stage"><img src="media/trackmap.png" width="240" height="240" alt="Track map: the circuit outline with numbered car markers" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">8</span>Track map</h2>
             <p>The circuit with every car on it, numbered by position and coloured by car model.</p>
@@ -117,7 +117,7 @@
         </article>
 
         <article class="tile t-6 t-pair" id="radar">
-          <div class="tile-stage"><img src="overlays/radar.png" width="160" height="216" alt="Radar: your car in gold, a car alongside in red and a red edge on that side" loading="lazy"></div>
+          <div class="tile-stage"><img src="media/radar.png" width="160" height="216" alt="Radar: your car in gold, a car alongside in red and a red edge on that side" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">9</span>Radar</h2>
             <p>The cars within about two car lengths, drawn around yours, with a red edge on the side where one is alongside.</p>
@@ -128,12 +128,12 @@
         <article class="tile t-12" id="flags">
           <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Flags overlay, each flag drawn by the test rig">
             <div class="flag-set">
-              <img src="overlays/flags.png" width="396" height="68" alt="Yellow flag: incident ahead, no overtaking" loading="lazy">
-              <img src="overlays/flag-blue.png" width="396" height="68" alt="Blue flag: a faster car is behind, let it by" loading="lazy">
-              <img src="overlays/flag-checkered.png" width="396" height="68" alt="Chequered flag: session over" loading="lazy">
-              <img src="overlays/flag-white.png" width="396" height="68" alt="White flag: last lap" loading="lazy">
-              <img src="overlays/flag-black.png" width="396" height="68" alt="Black flag: return to the pits" loading="lazy">
-              <img src="overlays/flag-penalty.png" width="396" height="68" alt="Penalty: serve your penalty in the pits" loading="lazy">
+              <img src="media/flags.png" width="396" height="68" alt="Yellow flag: incident ahead, no overtaking" loading="lazy">
+              <img src="media/flag-blue.png" width="396" height="68" alt="Blue flag: a faster car is behind, let it by" loading="lazy">
+              <img src="media/flag-checkered.png" width="396" height="68" alt="Chequered flag: session over" loading="lazy">
+              <img src="media/flag-white.png" width="396" height="68" alt="White flag: last lap" loading="lazy">
+              <img src="media/flag-black.png" width="396" height="68" alt="Black flag: return to the pits" loading="lazy">
+              <img src="media/flag-penalty.png" width="396" height="68" alt="Penalty: serve your penalty in the pits" loading="lazy">
             </div>
           </div>
           <div class="tile-text">
@@ -155,8 +155,8 @@
           <p class="lead">One zip from the releases page, extracted into your Assetto Corsa folder.</p>
         </div>
         <div class="actions">
-          <a class="button button-primary" href="download.html">Download</a>
-          <a class="button button-quiet" href="install.html">How to install</a>
+          <a class="button button-primary" href="download">Download</a>
+          <a class="button button-quiet" href="install">How to install</a>
         </div>
       </div>
     </div>
@@ -168,7 +168,7 @@
   <div class="wrap">
     <div class="foot">
       <div>
-        <a class="brand" href="index.html" aria-label="Pitwall, overview">
+        <a class="brand" href="./" aria-label="Pitwall, overview">
           <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M5 0h7L7 20H0z" fill="#f6c12f"/></svg>
           Pitwall
         </a>
@@ -178,18 +178,18 @@
         <div>
           <h2>Pitwall</h2>
           <ul>
-            <li><a href="index.html">Overview</a></li>
-            <li><a href="in-game.html">In-game</a></li>
-            <li><a href="overlays.html">Overlays</a></li>
-            <li><a href="video.html">Video</a></li>
+            <li><a href="./">Overview</a></li>
+            <li><a href="in-game">In-game</a></li>
+            <li><a href="overlays">Overlays</a></li>
+            <li><a href="video">Video</a></li>
           </ul>
         </div>
         <div>
           <h2>Get it</h2>
           <ul>
-            <li><a href="download.html">Download</a></li>
-            <li><a href="install.html">Install</a></li>
-            <li><a href="status.html">Status</a></li>
+            <li><a href="download">Download</a></li>
+            <li><a href="install">Install</a></li>
+            <li><a href="status">Status</a></li>
           </ul>
         </div>
         <div>

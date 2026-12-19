@@ -10,27 +10,27 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101113'/%3E%3Cpath d='M15 6h7l-5 20h-7z' fill='%23f6c12f'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
-<script type="speculationrules">{"prerender": [{"where": {"selector_matches": "a[href$='.html']"}, "eagerness": "moderate"}]}</script>
+<script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"selector_matches": "[href^='#']"}}]}, "eagerness": "moderate"}]}</script>
 </head>
 <body>
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Pitwall, overview">
+    <a class="brand" href="./" aria-label="Pitwall, overview">
       <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M5 0h7L7 20H0z" fill="#f6c12f"/></svg>
       Pitwall
     </a>
     <nav class="tabs" aria-label="Pages">
-      <a href="index.html" aria-current="page">Overview<span class="tab-mark" aria-hidden="true"></span></a>
-      <a href="in-game.html">In-game</a>
-      <a href="overlays.html">Overlays</a>
-      <a href="video.html">Video</a>
-      <a href="install.html">Install</a>
-      <a href="status.html">Status</a>
+      <a href="./" aria-current="page">Overview<span class="tab-mark" aria-hidden="true"></span></a>
+      <a href="in-game">In-game</a>
+      <a href="overlays">Overlays</a>
+      <a href="video">Video</a>
+      <a href="install">Install</a>
+      <a href="status">Status</a>
     </nav>
     <div class="nav-actions">
       <a class="button button-quiet button-small nav-source" href="https://github.com/cloversdew/pitwall">GitHub</a>
-      <a class="button button-primary button-small" href="download.html">Download</a>
+      <a class="button button-primary button-small" href="download">Download</a>
     </div>
   </div>
 </header>
@@ -42,28 +42,28 @@
       <h1>Your pit wall, inside the game</h1>
       <p class="hero-sub">Ten overlays for Assetto Corsa that you switch on, drag into place and resize. Custom Shaders Patch draws them inside the game, so no extra program runs beside it.</p>
       <div class="actions">
-        <a class="button button-primary" href="download.html">Download Pitwall</a>
-        <a class="button button-quiet" href="video.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Watch the video</a>
+        <a class="button button-primary" href="download">Download Pitwall</a>
+        <a class="button button-quiet" href="video"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Watch the video</a>
       </div>
       <p class="small hero-need">Needs Assetto Corsa with Custom Shaders Patch, on Windows 10 or 11</p>
 
       <figure>
         <div class="board">
           <div class="row">
-            <img class="b-standings" src="overlays/standings.png" width="612" height="284" alt="Standings: eight cars with model stripe, car, gap, best and last lap; your row in gold">
-            <img class="b-relative" src="overlays/relative.png" width="512" height="264" alt="Relative: seven cars around you with last lap and time gap; your row in gold">
-            <img class="b-map" src="overlays/trackmap.png" width="240" height="240" alt="Track map: the circuit outline with numbered car markers">
-            <img class="b-radar" src="overlays/radar.png" width="160" height="216" alt="Radar: your car in gold, a car alongside in red and a red edge on that side">
+            <img class="b-standings" src="media/standings.png" width="612" height="284" alt="Standings: eight cars with model stripe, car, gap, best and last lap; your row in gold">
+            <img class="b-relative" src="media/relative.png" width="512" height="264" alt="Relative: seven cars around you with last lap and time gap; your row in gold">
+            <img class="b-map" src="media/trackmap.png" width="240" height="240" alt="Track map: the circuit outline with numbered car markers">
+            <img class="b-radar" src="media/radar.png" width="160" height="216" alt="Radar: your car in gold, a car alongside in red and a red edge on that side">
           </div>
           <div class="row">
-            <img class="b-inputs" src="overlays/inputs.png" width="468" height="96" alt="Inputs: gear, speed, steering wheel, throttle and brake graph, and three pedal bars">
-            <img class="b-delta" src="overlays/delta.png" width="420" height="104" alt="Delta: minus 0.099 in green over a bar, with the best lap, the last lap and the predicted lap time">
-            <img class="b-boost" src="overlays/boost.png" width="340" height="108" alt="Boost: this lap's deployment and the battery as two bars">
+            <img class="b-inputs" src="media/inputs.png" width="468" height="96" alt="Inputs: gear, speed, steering wheel, throttle and brake graph, and three pedal bars">
+            <img class="b-delta" src="media/delta.png" width="420" height="104" alt="Delta: minus 0.099 in green over a bar, with the best lap, the last lap and the predicted lap time">
+            <img class="b-boost" src="media/boost.png" width="340" height="108" alt="Boost: this lap's deployment and the battery as two bars">
           </div>
           <div class="row">
-            <img class="b-fuel" src="overlays/fuel.png" width="340" height="168" alt="Fuel: 52.2 of 110 litres, 3.98 per lap, 13.1 laps left, enough to finish">
-            <img class="b-tyres" src="overlays/tyres.png" width="280" height="192" alt="Tyres: four tyres with tread temperature bars, core temperature, pressure and life">
-            <img class="b-flags" src="overlays/flags.png" width="396" height="68" alt="Yellow flag: incident ahead, no overtaking">
+            <img class="b-fuel" src="media/fuel.png" width="340" height="168" alt="Fuel: 52.2 of 110 litres, 3.98 per lap, 13.1 laps left, enough to finish">
+            <img class="b-tyres" src="media/tyres.png" width="280" height="192" alt="Tyres: four tyres with tread temperature bars, core temperature, pressure and life">
+            <img class="b-flags" src="media/flags.png" width="396" height="68" alt="Yellow flag: incident ahead, no overtaking">
           </div>
         </div>
         <figcaption class="small stage-note">The overlays on this page are drawn by the project's test rig from a simulated race. They are not screenshots of the game, and the names are made up.</figcaption>
@@ -85,7 +85,7 @@
   <section>
     <div class="wrap">
       <div class="feature" id="tour">
-        <div class="frame g-violet"><div class="art art-pair"><img class="a" src="overlays/standings.png" width="612" height="284" alt="Standings: eight cars with model stripe, car, gap, best and last lap; your row in gold" loading="lazy"><img class="b" src="overlays/relative.png" width="512" height="264" alt="Relative: seven cars around you with last lap and time gap; your row in gold" loading="lazy"></div></div>
+        <div class="frame g-violet"><div class="art art-pair"><img class="a" src="media/standings.png" width="612" height="284" alt="Standings: eight cars with model stripe, car, gap, best and last lap; your row in gold" loading="lazy"><img class="b" src="media/relative.png" width="512" height="264" alt="Relative: seven cars around you with last lap and time gap; your row in gold" loading="lazy"></div></div>
         <div class="feature-text">
           <h2>See who is around you</h2>
           <p class="lead">Standings has the classification with the gap to the leader, best and last laps. Relative has the cars around you on the road, nearest in the middle, with live time gaps.</p>
@@ -99,7 +99,7 @@
       </div>
 
       <div class="feature flip" id="driving">
-        <div class="frame g-blue"><div class="art art-stack"><img class="a" src="overlays/inputs.png" width="468" height="96" alt="Inputs: gear, speed, steering wheel, throttle and brake graph, and three pedal bars" loading="lazy"><img class="b" src="overlays/delta.png" width="420" height="104" alt="Delta: minus 0.099 in green over a bar, with the best lap, the last lap and the predicted lap time" loading="lazy"><img class="c" src="overlays/boost.png" width="340" height="108" alt="Boost: this lap's deployment and the battery as two bars" loading="lazy"></div></div>
+        <div class="frame g-blue"><div class="art art-stack"><img class="a" src="media/inputs.png" width="468" height="96" alt="Inputs: gear, speed, steering wheel, throttle and brake graph, and three pedal bars" loading="lazy"><img class="b" src="media/delta.png" width="420" height="104" alt="Delta: minus 0.099 in green over a bar, with the best lap, the last lap and the predicted lap time" loading="lazy"><img class="c" src="media/boost.png" width="340" height="108" alt="Boost: this lap's deployment and the battery as two bars" loading="lazy"></div></div>
         <div class="feature-text">
           <h2>Watch your own lap</h2>
           <p class="lead">Inputs draws a four-second graph of throttle and brake with a bar for each pedal, gear, speed and the steering wheel. Delta shows the time ahead of or behind your best lap of the session, and the lap time you are heading for.</p>
@@ -113,7 +113,7 @@
       </div>
 
       <div class="feature" id="stint">
-        <div class="frame g-teal"><div class="art art-row"><img class="a" src="overlays/fuel.png" width="340" height="168" alt="Fuel: 52.2 of 110 litres, 3.98 per lap, 13.1 laps left, enough to finish" loading="lazy"><img class="b" src="overlays/tyres.png" width="280" height="192" alt="Tyres: four tyres with tread temperature bars, core temperature, pressure and life" loading="lazy"></div></div>
+        <div class="frame g-teal"><div class="art art-row"><img class="a" src="media/fuel.png" width="340" height="168" alt="Fuel: 52.2 of 110 litres, 3.98 per lap, 13.1 laps left, enough to finish" loading="lazy"><img class="b" src="media/tyres.png" width="280" height="192" alt="Tyres: four tyres with tread temperature bars, core temperature, pressure and life" loading="lazy"></div></div>
         <div class="feature-text">
           <h2>Plan the stint</h2>
           <p class="lead">Fuel shows what is in the tank, fuel per lap, laps of fuel left, and whether it reaches the flag or how much to add. Tyres shows the temperature across each tread, core temperature, pressure and life.</p>
@@ -127,7 +127,7 @@
       </div>
 
       <div class="feature flip" id="traffic">
-        <div class="frame g-amber"><div class="art art-trio"><div class="row"><img class="a" src="overlays/trackmap.png" width="240" height="240" alt="Track map: the circuit outline with numbered car markers" loading="lazy"><img class="b" src="overlays/radar.png" width="160" height="216" alt="Radar: your car in gold, a car alongside in red and a red edge on that side" loading="lazy"></div><img class="c" src="overlays/flags.png" width="396" height="68" alt="Yellow flag: incident ahead, no overtaking" loading="lazy"></div></div>
+        <div class="frame g-amber"><div class="art art-trio"><div class="row"><img class="a" src="media/trackmap.png" width="240" height="240" alt="Track map: the circuit outline with numbered car markers" loading="lazy"><img class="b" src="media/radar.png" width="160" height="216" alt="Radar: your car in gold, a car alongside in red and a red edge on that side" loading="lazy"></div><img class="c" src="media/flags.png" width="396" height="68" alt="Yellow flag: incident ahead, no overtaking" loading="lazy"></div></div>
         <div class="feature-text">
           <h2>Know what is next to you</h2>
           <p class="lead">Track map has the circuit with every car on it. Radar draws the cars within about two car lengths around yours, with a red edge on the side where one is alongside. Flags shows a block in the colour of the flag while one is out.</p>
@@ -163,7 +163,7 @@
           <h3>Part of the game capture</h3>
         </li>
       </ul>
-      <p class="section-foot"><a class="more-link" href="in-game.html">How it compares with desktop overlays <span aria-hidden="true">&rarr;</span></a></p>
+      <p class="section-foot"><a class="more-link" href="in-game">How it compares with desktop overlays <span aria-hidden="true">&rarr;</span></a></p>
     </div>
   </section>
 
@@ -174,23 +174,23 @@
           <p class="eyebrow">Guides</p>
           <h2>Get going</h2>
         </div>
-        <a class="button button-quiet button-small" href="overlays.html">All ten overlays <span aria-hidden="true">&rarr;</span></a>
+        <a class="button button-quiet button-small" href="overlays">All ten overlays <span aria-hidden="true">&rarr;</span></a>
       </div>
 
       <div class="guides">
-        <a class="guide" href="install.html">
+        <a class="guide" href="install">
           <div class="guide-art g-violet"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10"/></svg></div>
           <span class="tag">Install</span>
           <h3>Install in three steps</h3>
           <p>Download the zip, extract it into your Assetto Corsa folder and open Pitwall from the app bar.</p>
         </a>
-        <a class="guide" href="in-game.html">
+        <a class="guide" href="in-game">
           <div class="guide-art g-blue"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M6 13.5h4"/></svg></div>
           <span class="tag">In-game</span>
           <h3>Drawn by the game itself</h3>
           <p>How Pitwall compares with overlays that are shown as desktop windows over the game.</p>
         </a>
-        <a class="guide" href="status.html">
+        <a class="guide" href="status">
           <div class="guide-art g-teal"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 8.2l1.8 1.8 3.2-3.7"/></svg></div>
           <span class="tag">Status</span>
           <h3>Where it stands</h3>
@@ -225,7 +225,7 @@
           </details>
           <details>
             <summary>Has it been checked in the game?</summary>
-            <p>The app loads and runs in the game. The current look, the tyre life reading and the sign of the delta have so far only been checked on a simulated race. The <a class="text-link" href="status.html">status page</a> has the details.</p>
+            <p>The app loads and runs in the game. The current look, the tyre life reading and the sign of the delta have so far only been checked on a simulated race. The <a class="text-link" href="status">status page</a> has the details.</p>
           </details>
           <details>
             <summary>Can I show the overlays in OBS?</summary>
@@ -248,8 +248,8 @@
           <p class="lead">One zip from the releases page, extracted into your Assetto Corsa folder.</p>
         </div>
         <div class="actions">
-          <a class="button button-primary" href="download.html">Download</a>
-          <a class="button button-quiet" href="install.html">How to install</a>
+          <a class="button button-primary" href="download">Download</a>
+          <a class="button button-quiet" href="install">How to install</a>
         </div>
       </div>
     </div>
@@ -261,7 +261,7 @@
   <div class="wrap">
     <div class="foot">
       <div>
-        <a class="brand" href="index.html" aria-label="Pitwall, overview">
+        <a class="brand" href="./" aria-label="Pitwall, overview">
           <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M5 0h7L7 20H0z" fill="#f6c12f"/></svg>
           Pitwall
         </a>
@@ -271,18 +271,18 @@
         <div>
           <h2>Pitwall</h2>
           <ul>
-            <li><a href="index.html">Overview</a></li>
-            <li><a href="in-game.html">In-game</a></li>
-            <li><a href="overlays.html">Overlays</a></li>
-            <li><a href="video.html">Video</a></li>
+            <li><a href="./">Overview</a></li>
+            <li><a href="in-game">In-game</a></li>
+            <li><a href="overlays">Overlays</a></li>
+            <li><a href="video">Video</a></li>
           </ul>
         </div>
         <div>
           <h2>Get it</h2>
           <ul>
-            <li><a href="download.html">Download</a></li>
-            <li><a href="install.html">Install</a></li>
-            <li><a href="status.html">Status</a></li>
+            <li><a href="download">Download</a></li>
+            <li><a href="install">Install</a></li>
+            <li><a href="status">Status</a></li>
           </ul>
         </div>
         <div>
