@@ -398,8 +398,10 @@ local ok, err = xpcall(function()
   drawAll('race', 1 / 30)
   -- The hybrid system deploying, then charging: the battery bar's arrowheads.
   cars[0].kersInput, cars[0].kersCharging = 0.7, false
+  for _ = 1, 15 do drawAll(nil, 1 / 30) end -- the bars take a moment to change colour
   drawAll('deploy', 1 / 30)
   cars[0].kersInput, cars[0].kersCharging = 0, true
+  for _ = 1, 15 do drawAll(nil, 1 / 30) end
   drawAll('charge', 1 / 30)
   cars[0].kersCharging = false
   report[#report + 1] = 'settings: ' .. table.concat(widgetLog, ' | ')

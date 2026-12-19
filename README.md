@@ -17,7 +17,7 @@ the game. Names are made up.*
 | Standings | The classification with the gap to the leader, best and last laps; the session's fastest lap in purple. When the field does not fit: the leaders, then the cars around you |
 | Track map | The circuit with every car on it, numbered by position and coloured by car model |
 | Inputs | A four-second graph of throttle and brake, a bar for each pedal (clutch, brake, throttle) with what it reads now, gear, speed and the steering wheel |
-| Boost | For a hybrid car: what is left of this lap's deployment allowance and the battery as two bars, each with a tick and a figure for where it stood when the last lap ended, and the deploy, regen and MGU-H settings |
+| Boost | For a hybrid car: what is left of this lap's deployment allowance and the battery as two bars, each with a tick and a figure for where it stood when the last lap ended, and the deploy, regen and MGU-H settings. The bars fade to red while energy is deployed, and the battery turns green while it recharges |
 | Delta | The time ahead of (green) or behind (red) your best lap of the session, as a number over a bar that grows from its middle, with the best lap, the last lap and the time this lap is heading for |
 | Fuel | What is in the tank, fuel per lap, laps of fuel left, and whether it reaches the flag or how much to add |
 | Tyres | Temperature across each tread (inner, middle, outer), core temperature, pressure and life. Colours are measured against the temperature the compound works best at |
