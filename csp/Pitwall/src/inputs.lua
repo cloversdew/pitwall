@@ -48,7 +48,7 @@ end
 
 local function drawTrace()
   local x, y = TRACE_X, TRACE_Y
-  draw.rect(x, y, x + TRACE_W, y + TRACE_H, theme.raised, 4)
+  theme.well(x, y, x + TRACE_W, y + TRACE_H, 4)
   for k = 1, 3 do
     local lineY = y + TRACE_H * k / 4
     draw.line(x, lineY, x + TRACE_W, lineY, grid, 1)
@@ -69,9 +69,9 @@ local function drawPedal(slot, share, color)
   local percent = math.floor(share * 100 + 0.5)
   draw.figures(tostring(percent), 11, x, 10, x + BAR_W, 26, draw.CENTER, percent > 0 and theme.text or theme.faint,
     draw.fonts.semi)
-  draw.rect(x, BAR_TOP, x + BAR_W, BAR_BOTTOM, theme.cell, 3)
+  theme.well(x, BAR_TOP, x + BAR_W, BAR_BOTTOM, 3)
   if share > 0.005 then
-    draw.rect(x, math.min(BAR_BOTTOM - (BAR_BOTTOM - BAR_TOP) * share, BAR_BOTTOM - 4), x + BAR_W, BAR_BOTTOM, color, 3)
+    theme.fill(x, math.min(BAR_BOTTOM - (BAR_BOTTOM - BAR_TOP) * share, BAR_BOTTOM - 4), x + BAR_W, BAR_BOTTOM, color, 3)
   end
   draw.frame(x, BAR_TOP, x + BAR_W, BAR_BOTTOM, barEdge, 3, 1)
 end

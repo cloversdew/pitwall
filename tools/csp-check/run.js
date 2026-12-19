@@ -30,6 +30,11 @@ lua.lua_pushstring(L, to_luastring(app));
 lua.lua_setglobal(L, to_luastring('APP'));
 lua.lua_pushstring(L, to_luastring(out));
 lua.lua_setglobal(L, to_luastring('OUT'));
+// Optional: PITWALL_SIZE=<size of every overlay, 1 = 100%>, to see them all at one size.
+if (process.env.PITWALL_SIZE) {
+  lua.lua_pushnumber(L, Number(process.env.PITWALL_SIZE));
+  lua.lua_setglobal(L, to_luastring('SIZE'));
+}
 lua.lua_pushjsfunction(L, (state) => {
   fs.writeFileSync(lua.lua_tojsstring(state, 1), Buffer.from(lua.lua_tostring(state, 2)));
   return 0;

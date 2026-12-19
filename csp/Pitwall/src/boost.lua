@@ -79,8 +79,8 @@ local function row(top, label, share, color, lastShare, flow)
   draw.text(label, 11, 12, top, BAR_X - 4, top + BAR_H, draw.LEFT, theme.dim, draw.fonts.regular)
   local x1, x2 = BAR_X, BAR_X + BAR_W
   local fill = x1 + BAR_W * share
-  draw.rect(x1, top, x2, top + BAR_H, theme.cell, 3)
-  if share > 0.005 then draw.rect(x1, top, math.max(fill, x1 + 4), top + BAR_H, color, 3) end
+  theme.well(x1, top, x2, top + BAR_H, 3)
+  if share > 0.005 then theme.fill(x1, top, math.max(fill, x1 + 4), top + BAR_H, color, 3) end
   if flow then drawFlow(x1, fill, top, flow) end
   draw.frame(x1, top, x2, top + BAR_H, barEdge, 3, 1)
   percent(share, 15, NOW_X2, top, theme.text, draw.fonts.semi)
@@ -130,9 +130,9 @@ function overlay.draw(dt, settings)
   theme.panelBox(WIDTH, height)
   draw.text('Boost', 13, 12, 2, 56, HEAD, draw.LEFT, theme.text, draw.fonts.semi)
   if deploying then
-    draw.text('Deploying', 11, 56, 3, 160, HEAD, draw.LEFT, theme.ers, draw.fonts.regular)
+    draw.text('Deploying', 11, 62, 3, 170, HEAD, draw.LEFT, theme.ers, draw.fonts.regular)
   elseif charging then
-    draw.text('Charging', 11, 56, 3, 160, HEAD, draw.LEFT, theme.throttle, draw.fonts.regular)
+    draw.text('Charging', 11, 62, 3, 170, HEAD, draw.LEFT, theme.throttle, draw.fonts.regular)
   end
   draw.text('Last lap', 11, RULE_X, 3, LAST_X2, HEAD, draw.RIGHT, theme.dim, draw.fonts.regular)
 

@@ -14,7 +14,7 @@ local MARGIN = 20 -- room for the car dots at the edges
 local DOT = 8
 local FOCUS_DOT = 10
 
-local background = draw.rgb(72, 74, 80, 0.62)
+local background = draw.rgb(34, 36, 42, 0.86)
 local roadEdge = draw.rgb(255, 255, 255, 0.9)
 local road = draw.rgb(23, 24, 27)
 local dotEdge = draw.rgb(16, 19, 26)

@@ -44,7 +44,7 @@ To update, extract the new zip over the old one. To remove the app, delete
 
 ## Using it
 
-The Pitwall window has a tick box and a size slider for every overlay.
+The Pitwall window has a tick box and a size slider (60% to 200%) for every overlay.
 
 - **Move** an overlay by dragging it. The game remembers which overlays are
   open, where they are and how big.
@@ -64,7 +64,8 @@ The Pitwall window has a tick box and a size slider for every overlay.
   The "Last lap" figures start after your first full lap.
 - **Delta** compares with your best lap of the current session, so it starts
   after your first timed lap.
-- **Text** is set in Bahnschrift, which ships with Windows 10 and 11.
+- **Text** is set in [Rubik](https://github.com/googlefonts/rubik), which comes
+  with the app (`fonts/`, under the SIL Open Font License).
 - **Status**: the app loads and runs in the game. The current look, the tyre
   life reading and the sign of the delta have so far only been checked on a
   simulated race; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), section 7.

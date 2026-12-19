@@ -1,6 +1,6 @@
 -- Runs the Pitwall CSP app against a mock of the CSP Lua API and a simulated
 -- race, and writes what each window drew as an SVG. APP and OUT are globals
--- set by run.js.
+-- set by run.js, and so is SIZE when it is asked for every overlay at one size.
 
 package.path = APP .. '/?.lua;' .. APP .. '/src/?.lua;' .. package.path
 function package.add(dir) end
@@ -33,6 +33,7 @@ local function pt(p) assert(type(p) == 'table' and p.x and p.y, 'vec2 expected')
 local fontMeta = {}
 fontMeta.__index = fontMeta
 function fontMeta:weight(w) assert(type(w) == 'number', 'unknown font weight') self.w = w return self end
+function fontMeta:allowRealSizes(allow) assert(allow == nil or type(allow) == 'boolean') return self end
 
 ui = {
   Alignment = { Start = -1, Center = 0, End = 1 },
@@ -64,6 +65,20 @@ function ui.drawRectFilledMultiColor(a, b, tl, tr, br, bl)
   local x1, y1 = pt(a) local x2, y2 = pt(b)
   ops[#ops + 1] = { 'fade', x1, y1, x2, y2, col(tl), col(tr) }
   col(br) col(bl)
+end
+-- Everything drawn between the two calls takes its colour from a gradient
+-- running from the first point to the second.
+local shadeFrom = nil
+function ui.beginGradientShade()
+  assert(not shadeFrom, 'gradient shade already open')
+  shadeFrom = #ops + 1
+end
+function ui.endGradientShade(a, b, from, to, useAlpha)
+  assert(shadeFrom, 'no gradient shade open')
+  local x1, y1 = pt(a) local x2, y2 = pt(b)
+  assert(x1 ~= x2 or y1 ~= y2, 'gradient has no length')
+  for k = shadeFrom, #ops do ops[k].grad = { x1, y1, x2, y2, col(from), col(to) } end
+  shadeFrom = nil
 end
 function ui.drawLine(a, b, color, thickness)
   local x1, y1 = pt(a) local x2, y2 = pt(b)
@@ -98,17 +113,23 @@ end
 function ui.pushDWriteFont(font) assert(type(font) == 'table' and font.w, 'font expected') fontStack[#fontStack + 1] = font end
 function ui.popDWriteFont() assert(#fontStack > 0, 'font stack empty') fontStack[#fontStack] = nil end
 -- The rig cannot read a font file, so text is measured from a table: the
--- advance widths of Bahnschrift's characters 32 to 126 in thousandths of the
--- type size (the same in every weight). Anything else counts as 0.56.
-local ADVANCES = { 269,271,378,624,577,687,652,178,339,339,430,528,227,479,227,378,552,333,517,529,569,544,513,503,563,
-  513,227,227,424,459,429,432,890,647,646,619,656,598,559,646,679,275,505,642,573,779,700,646,623,657,652,616,481,655,
-  587,847,567,503,544,294,378,294,503,436,294,532,544,498,539,536,317,539,559,251,268,529,290,856,559,545,544,539,427,
-  519,326,556,500,773,517,483,495,360,275,360,514 }
+-- advance widths of the typeface's characters 32 to 126 in thousandths of
+-- the type size, regular weight. Anything else counts as 0.56.
+local ADVANCES = {
+  Rubik = {
+    245, 245, 374, 697, 618, 761, 694, 218, 338, 338, 446, 622, 249, 484, 252, 481, 635, 428, 587, 601, 621, 594, 603,
+    513, 636, 593, 256, 271, 492, 570, 491, 531, 832, 670, 668, 666, 689, 606, 584, 681, 713, 273, 634, 601, 563, 794,
+    694, 677, 642, 677, 655, 622, 579, 701, 654, 801, 633, 647, 600, 326, 481, 326, 432, 748, 337, 552, 595, 552, 595,
+    560, 385, 597, 609, 242, 254, 516, 243, 889, 606, 574, 596, 596, 380, 510, 391, 602, 554, 802, 539, 551, 509, 368,
+    233, 368, 560,
+  },
+}
 function ui.measureDWriteText(text, size)
   assert(type(text) == 'string', 'text must be a string, got ' .. type(text))
   assert(#fontStack > 0, 'no font pushed')
+  local advances = assert(ADVANCES[fontStack[#fontStack].name], 'no advance widths for this typeface in the rig')
   local width = 0
-  for _, code in utf8.codes(text) do width = width + (ADVANCES[code - 31] or 560) end
+  for _, code in utf8.codes(text) do width = width + (advances[code - 31] or 560) end
   return vec2(width * num(size) / 1000, size * 1.2)
 end
 function ui.dwriteDrawTextClipped(text, size, a, b, h, v, wrap, color)
@@ -176,6 +197,7 @@ local function newCar(index)
   }
 end
 
+function ac.dirname() return APP end
 function ac.getSim() return sim end
 function ac.getCar(index) return cars[index] end
 function ac.getSession() return session end
@@ -185,7 +207,11 @@ function ac.getCarName(index) return MODEL_NAMES[MODELS[index + 1]] end
 function ac.hasTrackSpline() return true end
 function ac.trackProgressToWorldCoordinate(v) return trackPoint(v) end
 function ac.getTrackFullID() return 'mock/track' end
-function ac.storage(layout) local t = {} for k, v in pairs(layout) do t[k] = v end return t end
+function ac.storage(layout)
+  local t = {}
+  for k, v in pairs(layout) do t[k] = (SIZE and k:sub(1, 5) == 'scale') and SIZE or v end
+  return t
+end
 local openWindows = {}
 function ac.isWindowOpen(id) return openWindows[id] ~= false end
 function ac.setWindowOpen(id, open) openWindows[id] = open end
@@ -264,8 +290,18 @@ local svgCount = 0
 local function toSvg(list, width, height)
   svgCount = svgCount + 1
   local out, defs = {}, {}
+  local COLOR_AT = { rect = 6, frame = 6, line = 6, quad = 10, disc = 5, ring = 5, path = 3 }
   for _, op in ipairs(list) do
     local kind = op[1]
+    if op.grad and COLOR_AT[kind] then
+      local id = 's' .. svgCount .. '_' .. (#defs + 1)
+      defs[#defs + 1] = string.format('<linearGradient id="%s" gradientUnits="userSpaceOnUse" x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>',
+        id, op.grad[1], op.grad[2], op.grad[3], op.grad[4], op.grad[5], op.grad[6])
+      local shaded = {}
+      for k, v in ipairs(op) do shaded[k] = v end
+      shaded[COLOR_AT[kind]] = 'url(#' .. id .. ')'
+      op = shaded
+    end
     if kind == 'rect' and op[8] ~= 15 and op[7] > 0 then
       -- Only some corners are round: a path, corner by corner.
       local x1, y1, x2, y2 = op[2], op[3], op[4], op[5]

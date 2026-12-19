@@ -166,8 +166,8 @@ function overlay.draw(dt, settings)
   end
 
   -- The tank: a level bar, what is in it at the left and what it holds at the right.
-  draw.rect(12, 44, WIDTH - 12, 52, theme.cell, 2)
-  if view.share > 0 then draw.rect(12, 44, 12 + (WIDTH - 24) * view.share, 52, theme.gauge, 2) end
+  theme.well(12, 44, WIDTH - 12, 52, 2)
+  if view.share > 0 then theme.fill(12, 44, 12 + (WIDTH - 24) * view.share, 52, theme.gauge, 2) end
   local after = draw.figures(view.now, 15, 12, 56, 200, 76, draw.LEFT, theme.text, draw.fonts.semi)
   draw.text('L', 13, after + 3, 56, after + 20, 76, draw.LEFT, theme.dim, draw.fonts.regular)
   draw.text(view.max, 13, WIDTH - 100, 56, WIDTH - 12, 76, draw.RIGHT, theme.dim, draw.fonts.regular)

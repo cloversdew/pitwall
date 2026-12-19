@@ -22,9 +22,9 @@ local MESSAGES = {
   checkered = { 'Chequered flag', 'Session over' },
 }
 
-local body = draw.rgb(27, 28, 31)
+local body = draw.rgb(17, 18, 21)
 local black = draw.rgb(0, 0, 0)
-local dark = draw.rgb(15, 16, 18) -- the dark squares of the chequered flag
+local dark = draw.rgb(6, 7, 8) -- the dark squares of the chequered flag
 
 --- Where a line leaning like the flag's edge is at height y, if it meets the bottom edge at x.
 local function lean(x, y)
@@ -77,7 +77,7 @@ return function(dt, settings)
     stripe = color
   end
 
-  draw.rect(0, 0, WIDTH, HEIGHT, body, theme.radius)
+  theme.panelBox(WIDTH, HEIGHT)
   block(color)
   if flag == 'checkered' then squares() end
   local stripeFoot = FOOT + GAP

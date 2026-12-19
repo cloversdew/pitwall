@@ -334,9 +334,13 @@ Shaders Patch Lua app, drawn by the game in its own frame.
   recalculated a few times a second; the overlays draw from it every frame.
   `draw.lua` maps "design pixels" to the window at the overlay's scale and
   allocates nothing per call; `theme.lua` has the colours.
-- **Type** is Bahnschrift, the DIN lettering that ships with
-  Windows 10 and 11, in two weights (regular and semibold), loaded with
-  `ui.DWriteFont('Bahnschrift', '@System')`. Its digits are not all one
+- **Type** is Rubik in two weights (regular and semibold). The two font
+  files come with the app in `fonts/`, with their licence (SIL Open Font
+  License), and are loaded from there with
+  `ui.DWriteFont('Rubik', ac.dirname() .. '/fonts')`, so the overlays look
+  the same on every PC. They are instances of Rubik's variable font at
+  weights 400 and 600, cut with fontTools, with all of its letters (Latin,
+  Cyrillic, Hebrew). Its digits are not all one
   width and CSP's text drawing has no switch for tabular figures, so
   `draw.figures` sets numbers one character at a time in fixed-width cells
   (widths in `draw.lua`, measured from the font); anything that counts or
@@ -346,6 +350,21 @@ Shaders Patch Lua app, drawn by the game in its own frame.
   ellipsis by `draw.fit`, which measures once per name and remembers.
   This look is the in-game app's own; the desktop overlays still use Segoe
   UI and the earlier styling.
+- **Sharp at any size.** An overlay can be drawn at 60% to 200%. Straight
+  edges, hairlines and the boxes text sits in are rounded to whole screen
+  pixels in `draw.lua`, type sizes are whole pixels and never under 8, and
+  the cells of `draw.figures` are whole pixels wide. The fonts are created
+  with `allowRealSizes`, because CSP otherwise rounds type sizes to its own
+  steps while the layout scales smoothly. Curves and slanted shapes (the
+  pedal graph, the map, the stripes) are drawn where they fall.
+- **Depth.** Panels are near-black, shaded from top to bottom, with a soft
+  shadow, a line of light along the top edge, bars lit from above and dark
+  cells set into the panel (`theme.panelBox`, `theme.well`, `theme.fill`).
+  Shading uses `ui.beginGradientShade` / `ui.endGradientShade`, which colour
+  any shape drawn between them, round corners included. The shadow is eight
+  see-through boxes of growing size, the outer ones the faintest; every
+  overlay's window is larger than its panel by `draw.margin` to make room
+  for it.
 - **Data** comes straight from CSP (`ac.getCar`, `ac.getSim`): no plugin, no
   shared memory, no interpolation. That also gives things the desktop app
   cannot have: the track outline from the first metre
@@ -367,11 +386,13 @@ Shaders Patch Lua app, drawn by the game in its own frame.
   without script errors, overlays drag by their body, and the game keeps
   positions, open windows and the size sliders' values.
 - **Not yet tested in the game**: how the overlays look next to the
-  simulation's pictures, including that Bahnschrift loads through `@System`
-  in both weights (if it does not, DirectWrite falls back to another face
-  and the figure cells still hold); what drawing figures a character at a
-  time costs per frame with a full standings table; tyre life (drawn as
-  `1 - tyreWear`); the sign of the delta; a full grid.
+  simulation's pictures, including that Rubik loads from the app's `fonts`
+  folder in both weights (if it does not, DirectWrite falls back to another
+  face and the figure cells still hold); what drawing figures a character at a
+  time costs per frame with a full standings table; the shading
+  (`ui.endGradientShade` with colours that carry their own opacity), the
+  shadows and `allowRealSizes`, all taken from CSP's definitions; tyre life
+  (drawn as `1 - tyreWear`); the sign of the delta; a full grid.
 
 ## Sources
 

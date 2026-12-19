@@ -43,6 +43,8 @@ local DEFAULTS = {
 local stored = ac.storage(DEFAULTS)
 local config = { scale = 1 }
 for key, _ in pairs(DEFAULTS) do config[key] = stored[key] end
+-- Sizes kept from a version that went smaller than type stays readable at.
+for _, overlay in ipairs(OVERLAYS) do config[overlay.scaleKey] = math.max(0.6, config[overlay.scaleKey]) end
 
 local function set(key, value)
   config[key] = value
@@ -88,7 +90,7 @@ function script.windowMain(dt)
     if ui.checkbox(overlay.name, open) then ac.setWindowOpen(overlay.id, not open) end
     ui.sameLine(120)
     ui.setNextItemWidth(160)
-    local percent, changed = ui.slider('##' .. overlay.scaleKey, config[overlay.scaleKey] * 100, 50, 200,
+    local percent, changed = ui.slider('##' .. overlay.scaleKey, config[overlay.scaleKey] * 100, 60, 200,
       'Size: %.0f%%')
     if changed then set(overlay.scaleKey, math.floor(percent / 5 + 0.5) * 5 / 100) end
   end

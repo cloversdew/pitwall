@@ -13,7 +13,6 @@ local CELLS_TOP = 62 -- the line over the three lap times
 local CELL_W = (WIDTH - 24) / 3
 local FIGURE_INTERVAL = 0.066 -- the numbers change 15 times a second, the bar every frame
 
-local black = draw.rgb(0, 0, 0)
 local barEdge = draw.rgb(255, 255, 255, 0.1)
 
 local figure, predicted, sinceFigure = '', '-', 1
@@ -54,19 +53,19 @@ return function(dt, settings)
   if not valid then
     draw.text('Lap does not count', 11, 280, 8, WIDTH - 12, 38, draw.RIGHT, theme.dim, draw.fonts.regular)
   end
-  draw.rect(MIDDLE - 52, 8, MIDDLE + 52, 38, black, 6)
+  theme.well(MIDDLE - 52, 8, MIDDLE + 52, 38, 6)
   draw.figures(figure, 20, MIDDLE - 52, 8, MIDDLE + 52, 38, draw.CENTER, ink, draw.fonts.semi)
 
   -- The bar: half of it is the full range, to the right when faster, to the left when slower.
-  draw.rect(BAR_X1, BAR_Y1, BAR_X2, BAR_Y2, theme.cell, 4)
+  theme.well(BAR_X1, BAR_Y1, BAR_X2, BAR_Y2, 4)
   if delta then
     local share = math.min(1, math.abs(delta) / math.max(settings.deltaRange, 0.1))
     local reach = share * (BAR_X2 - MIDDLE)
     if reach > 0.5 then
       if delta <= 0 then
-        draw.rect(MIDDLE, BAR_Y1, MIDDLE + reach, BAR_Y2, ink, 4, ui.CornerFlags.Right)
+        theme.fill(MIDDLE, BAR_Y1, MIDDLE + reach, BAR_Y2, ink, 4, ui.CornerFlags.Right)
       else
-        draw.rect(MIDDLE - reach, BAR_Y1, MIDDLE, BAR_Y2, ink, 4, ui.CornerFlags.Left)
+        theme.fill(MIDDLE - reach, BAR_Y1, MIDDLE, BAR_Y2, ink, 4, ui.CornerFlags.Left)
       end
     end
   end

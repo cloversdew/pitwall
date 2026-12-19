@@ -17,9 +17,9 @@ local FALLBACK_BEST = 85
 local REFRESH = 0.25
 local DEGREE = 9 -- width of the degree sign after a temperature
 
-local cold = { 74, 163, 255 }
-local ideal = { 43, 217, 74 }
-local hot = { 243, 43, 55 }
+local cold = { 56, 156, 255 }
+local ideal = { 36, 232, 84 }
+local hot = { 255, 44, 60 }
 local bandLine = draw.rgb(0, 0, 0, 0.35)
 local treadEdge = draw.rgb(255, 255, 255, 0.1)
 
@@ -70,10 +70,10 @@ local function drawWheel(k)
   local treadX = isLeft and x + 12 or x + CELL_W - 12 - 36
   local treadY = y + 12
 
-  draw.rect(treadX, treadY, treadX + 36, treadY + 56, theme.cell, 4)
-  draw.rect(treadX, treadY, treadX + 12, treadY + 56, out.bands[1], 4, ui.CornerFlags.Left)
-  draw.rect(treadX + 12, treadY, treadX + 24, treadY + 56, out.bands[2])
-  draw.rect(treadX + 24, treadY, treadX + 36, treadY + 56, out.bands[3], 4, ui.CornerFlags.Right)
+  theme.well(treadX, treadY, treadX + 36, treadY + 56, 4)
+  theme.fill(treadX, treadY, treadX + 12, treadY + 56, out.bands[1], 4, ui.CornerFlags.Left)
+  theme.fill(treadX + 12, treadY, treadX + 24, treadY + 56, out.bands[2])
+  theme.fill(treadX + 24, treadY, treadX + 36, treadY + 56, out.bands[3], 4, ui.CornerFlags.Right)
   draw.line(treadX + 12, treadY, treadX + 12, treadY + 56, bandLine, 1)
   draw.line(treadX + 24, treadY, treadX + 24, treadY + 56, bandLine, 1)
   draw.frame(treadX, treadY, treadX + 36, treadY + 56, treadEdge, 4, 1)
