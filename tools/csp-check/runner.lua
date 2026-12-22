@@ -20,7 +20,6 @@ local fontStack = {}
 local cursor = vec2(0, 0)
 local extent = vec2(0, 0)
 HOVERED = false
-local widgetLog = {}
 
 local function col(c)
   assert(type(c) == 'table' and c.r and c.mult, 'colour expected')
@@ -140,15 +139,24 @@ function ui.dwriteDrawTextClipped(text, size, a, b, h, v, wrap, color)
     fontStack[#fontStack].name }
 end
 -- widgets of the settings window
-function ui.text(t) assert(type(t) == 'string') widgetLog[#widgetLog + 1] = 'text ' .. t end
-function ui.checkbox(label, checked) assert(type(checked) == 'boolean') widgetLog[#widgetLog + 1] = 'check ' .. label return false end
-function ui.sameLine() end
-function ui.setNextItemWidth(w) num(w) end
-function ui.separator() end
-function ui.slider(label, value, min, max, format, power)
-  num(value) widgetLog[#widgetLog + 1] = 'slider ' .. string.format(format, value)
-  return value, SLIDE == true
+ui.ButtonFlags = { None = 0, Repeat = 1 }
+ui.MouseCursor = { Hand = 7 }
+local buttons, lastButton = {}, nil -- where each button of the frame is
+local mouse = { x = -1, y = -1, clicked = nil, held = nil } -- what the mouse does, by the button's name
+function ui.setCursor(p) cursor.x, cursor.y = pt(p) end
+function ui.setMouseCursor(kind) num(kind) end
+function ui.mouseLocalPos() return vec2(mouse.x, mouse.y) end
+function ui.invisibleButton(id, size, flags)
+  local width, height = pt(size)
+  num(flags)
+  assert(not buttons[id], 'two buttons called ' .. id)
+  assert(cursor.x + width <= extent.x and cursor.y + height <= extent.y, id .. ': outside the window')
+  buttons[id] = { cursor.x, cursor.y, cursor.x + width, cursor.y + height }
+  lastButton = id
+  return mouse.clicked == id
 end
+function ui.itemHovered() return mouse.clicked == lastButton or mouse.held == lastButton end
+function ui.itemActive() return mouse.held == lastButton end
 
 -- --------------------------------------------------------------------- ac
 ac = {
@@ -207,8 +215,10 @@ function ac.getCarName(index) return MODEL_NAMES[MODELS[index + 1]] end
 function ac.hasTrackSpline() return true end
 function ac.trackProgressToWorldCoordinate(v) return trackPoint(v) end
 function ac.getTrackFullID() return 'mock/track' end
+local STORED -- what the app keeps between sessions
 function ac.storage(layout)
   local t = {}
+  STORED = t
   for k, v in pairs(layout) do t[k] = (SIZE and k:sub(1, 5) == 'scale') and SIZE or v end
   return t
 end
@@ -364,8 +374,26 @@ local function drawAll(tag, dt)
       end
     end
   end
-  widgetLog = {}
+  ops, path, extent, buttons = {}, {}, vec2(0, 0), {}
+  local x, y = cursor.x, cursor.y
   script.windowMain(dt)
+  cursor.x, cursor.y = x, y
+  assert(#fontStack == 0 and #path == 0, 'menu: font stack or path left open')
+  if tag then WRITE(OUT .. '/' .. tag .. '-menu.svg', toSvg(ops, extent.x, extent.y)) end
+end
+
+-- A click on, or a drag to a point along, one of the settings window's buttons.
+local function click(id)
+  mouse.clicked = id
+  drawAll(nil, 1 / 30)
+  mouse.clicked = nil
+end
+local function dragTo(id, share)
+  drawAll(nil, 1 / 30)
+  local at = assert(buttons[id], 'no button called ' .. id)
+  mouse.held, mouse.x = id, at[1] + (at[3] - at[1]) * share
+  drawAll(nil, 1 / 30)
+  mouse.held = nil
 end
 
 local function run(seconds, drawEvery)
@@ -404,7 +432,31 @@ local ok, err = xpcall(function()
   for _ = 1, 15 do drawAll(nil, 1 / 30) end
   drawAll('charge', 1 / 30)
   cars[0].kersCharging = false
-  report[#report + 1] = 'settings: ' .. table.concat(widgetLog, ' | ')
+
+  -- The settings window, clicked through.
+  click('switch fuel')
+  assert(openWindows.fuel == false, 'the switch did not close Fuel')
+  for _ = 1, 10 do drawAll(nil, 1 / 30) end
+  drawAll('switched', 1 / 30)
+  click('switch fuel')
+  assert(openWindows.fuel == true, 'the switch did not open Fuel again')
+  local before = STORED.scaleTyres
+  dragTo('size tyres', 1)
+  assert(STORED.scaleTyres == 2, 'the slider does not reach 200%')
+  dragTo('size tyres', 0)
+  assert(STORED.scaleTyres == 0.6, 'the slider does not reach 60%')
+  dragTo('size tyres', (8 + 178 * (before * 100 - 60) / 140) / 194) -- back to where it was, along the slider
+  assert(STORED.scaleTyres == before, 'the slider missed a size')
+  local rows = STORED.standingsRows
+  click('more standingsRows')
+  assert(STORED.standingsRows == rows + 1, 'plus did not add a row')
+  click('less standingsRows')
+  assert(STORED.standingsRows == rows, 'minus did not take a row away')
+  for _ = 1, 9 do click('less relativeAhead') end
+  assert(STORED.relativeAhead == 1, 'minus went past the smallest value')
+  click('more relativeAhead') click('more relativeAhead')
+  click('close')
+  assert(openWindows.main == false, 'the close button did not close the window')
 
   -- Scenario 2: qualifying at another scale, 30 cars would not fit: 5 rows, chequered flag, no hybrid.
   sim.currentSessionIndex = 1
@@ -412,9 +464,7 @@ local ok, err = xpcall(function()
   sim.sessionTimeLeft = 754000
   sim.raceFlagType = ac.FlagType.Finished
   sim.focusedCar = 6
-  SLIDE = true -- every slider "moves": exercises the code that stores settings
   run(3, 1)
-  SLIDE = false
   drawAll('quali', 1 / 30)
 
   -- Scenario 3: nobody near, no flag, mouse over: the placeholders.

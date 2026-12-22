@@ -181,6 +181,22 @@ function draw.stroke(color, closed, thickness)
   ui.pathStroke(color, closed or false, (thickness or 1) * scale)
 end
 
+--- Makes a box clickable. Returns whether it was clicked, whether the mouse
+--- is over it and whether it is held down. Draws nothing.
+function draw.button(id, x1, y1, x2, y2, flags)
+  box(x1, y1, x2, y2)
+  ui.setCursor(p1)
+  local pressed = ui.invisibleButton(id, p3:set(p2.x - p1.x, p2.y - p1.y), flags or ui.ButtonFlags.None)
+  local hovered = ui.itemHovered()
+  if hovered then ui.setMouseCursor(ui.MouseCursor.Hand) end
+  return pressed, hovered, ui.itemActive()
+end
+
+--- How far across the overlay the mouse is.
+function draw.mouseX()
+  return (ui.mouseLocalPos().x - originX) / scale
+end
+
 --- A type size in whole real pixels.
 local function textSize(size)
   local pixels = floor(size * scale + 0.5)

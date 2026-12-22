@@ -44,7 +44,7 @@ To update, extract the new zip over the old one. To remove the app, delete
 
 ## Using it
 
-The Pitwall window has a tick box and a size slider (60% to 200%) for every overlay.
+The Pitwall window has a switch and a size slider (60% to 200%) for every overlay.
 
 - **Move** an overlay by dragging it. The game remembers which overlays are
   open, where they are and how big.
@@ -53,7 +53,7 @@ The Pitwall window has a tick box and a size slider (60% to 200%) for every over
   see its outline.
 - **Relative**: how many cars to show ahead and behind (1 to 6 each).
 - **Standings**: how many rows (3 to 30).
-- **Delta**: how many seconds fill half the bar (1 to 5).
+- **Delta**: how many seconds fill half the bar (Bar range, 1 to 5).
 
 ## Good to know
 

@@ -333,7 +333,9 @@ Shaders Patch Lua app, drawn by the game in its own frame.
   the shared data (order, gap history, session, car names and colours),
   recalculated a few times a second; the overlays draw from it every frame.
   `draw.lua` maps "design pixels" to the window at the overlay's scale and
-  allocates nothing per call; `theme.lua` has the colours.
+  allocates nothing per call; `theme.lua` has the colours. `menu.lua` is the
+  settings window: drawn the same way, with the game's invisible buttons
+  (`draw.button`) under what can be clicked.
 - **Type** is Rubik in two weights (regular and semibold). The two font
   files come with the app in `fonts/`, with their licence (SIL Open Font
   License), and are loaded from there with
@@ -385,7 +387,8 @@ Shaders Patch Lua app, drawn by the game in its own frame.
 - **Tested in the game** (CSP 0.3.0, one car on track): the app loads
   without script errors, overlays drag by their body, and the game keeps
   positions, open windows and the size sliders' values.
-- **Not yet tested in the game**: how the overlays look next to the
+- **Not yet tested in the game**: the settings window as `menu.lua` draws it
+  (clicks, slider drags, moving it by its body, its close button); how the overlays look next to the
   simulation's pictures, including that Rubik loads from the app's `fonts`
   folder in both weights (if it does not, DirectWrite falls back to another
   face and the figure cells still hold); what drawing figures a character at a

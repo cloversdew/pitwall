@@ -17,6 +17,7 @@ local fuel = require('fuel')
 local tyres = require('tyres')
 local radar = require('radar')
 local flags = require('flags')
+local menu = require('menu')
 
 -- Window IDs as in manifest.ini, with the key their size is stored under.
 local OVERLAYS = {
@@ -74,33 +75,4 @@ function script.windowTyres(dt) show(tyres, 'scaleTyres', dt) end
 function script.windowRadar(dt) show(radar, 'scaleRadar', dt) end
 function script.windowFlags(dt) show(flags, 'scaleFlags', dt) end
 
--- ---------------------------------------------------------------------------
--- The settings window.
-
-local function count(label, key, min, max)
-  ui.setNextItemWidth(220)
-  local value, changed = ui.slider('##' .. key, config[key], min, max, label .. ': %.0f', true)
-  if changed then set(key, math.floor(value + 0.5)) end
-end
-
-function script.windowMain(dt)
-  ui.text('Overlays (drag one to move it)')
-  for _, overlay in ipairs(OVERLAYS) do
-    local open = ac.isWindowOpen(overlay.id)
-    if ui.checkbox(overlay.name, open) then ac.setWindowOpen(overlay.id, not open) end
-    ui.sameLine(120)
-    ui.setNextItemWidth(160)
-    local percent, changed = ui.slider('##' .. overlay.scaleKey, config[overlay.scaleKey] * 100, 60, 200,
-      'Size: %.0f%%')
-    if changed then set(overlay.scaleKey, math.floor(percent / 5 + 0.5) * 5 / 100) end
-  end
-
-  ui.text('Radar, Flags and Boost stay hidden until there is something to show.')
-  ui.text('Hover over where one is to see its outline.')
-
-  ui.separator()
-  count('Relative: cars ahead', 'relativeAhead', 1, 6)
-  count('Relative: cars behind', 'relativeBehind', 1, 6)
-  count('Standings: rows', 'standingsRows', 3, 30)
-  count('Delta: seconds for half the bar', 'deltaRange', 1, 5)
-end
+function script.windowMain(dt) menu(dt, config, set, OVERLAYS) end
