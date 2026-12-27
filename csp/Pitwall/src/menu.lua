@@ -17,17 +17,21 @@ local SIZE_MIN, SIZE_MAX, SIZE_STEP = 60, 200, 5 -- percent
 -- ends where the figures do.
 local LEFT, NAME, CONTROL, CONTROL_END, RIGHT = 12, 52, 154, 332, 388
 local SECOND_LABEL = 240
+local SWITCH = 30
 local STEPPER, STEPPER_BUTTON = 72, 24
 
--- What only one overlay has: the label, the key it is stored under, the
--- range, and how the value is written.
+-- What only one overlay has: the label, the key it is stored under, and for
+-- a number its range and how it is written. Without a range it is a switch.
 local EXTRAS = {
   relative = {
     { 'Cars ahead', 'relativeAhead', 1, 6, '%d' },
     { 'Cars behind', 'relativeBehind', 1, 6, '%d' },
   },
   standings = { { 'Rows', 'standingsRows', 3, 30, '%d' } },
-  delta = { { 'Bar range', 'deltaRange', 1, 5, '±%d s' } },
+  delta = {
+    { 'Bar range', 'deltaRange', 1, 5, '±%d s' },
+    { 'Sectors', 'deltaSectors' },
+  },
 }
 
 local HINT = {
@@ -49,12 +53,12 @@ end
 local SLIDE = 0.12 -- seconds
 local knobs = {}
 
-local function switch(overlay, y, open, hovered, dt)
-  local at = knobs[overlay.id] or (open and 1 or 0)
+local function switch(id, x1, y, open, hovered, dt)
+  local at = knobs[id] or (open and 1 or 0)
   at = open and math.min(1, at + dt / SLIDE) or math.max(0, at - dt / SLIDE)
-  knobs[overlay.id] = at
+  knobs[id] = at
 
-  local x1, y1, x2, y2 = LEFT, y - 8, LEFT + 30, y + 8
+  local y1, x2, y2 = y - 8, x1 + SWITCH, y + 8
   if open then theme.fill(x1, y1, x2, y2, theme.accent, 8) else theme.well(x1, y1, x2, y2, 8) end
   if hovered or not open then draw.frame(x1, y1, x2, y2, hovered and hoverEdge or offEdge, 8, 1) end
   draw.disc(x1 + 8 + 14 * at, y, 5, open and onKnob or offKnob)
@@ -112,7 +116,7 @@ end
 -- Names for the game's buttons, made once instead of on every frame.
 for _, extras in pairs(EXTRAS) do
   for _, extra in ipairs(extras) do
-    extra.lessId, extra.moreId = 'less ' .. extra[2], 'more ' .. extra[2]
+    extra.lessId, extra.moreId, extra.toggleId = 'less ' .. extra[2], 'more ' .. extra[2], 'toggle ' .. extra[2]
   end
 end
 
@@ -144,7 +148,7 @@ return function(dt, config, set, overlays)
       open = not open
       ac.setWindowOpen(overlay.id, open)
     end
-    switch(overlay, middle, open, hovered, dt)
+    switch(overlay.switchId, LEFT, middle, open, hovered, dt)
     draw.text(overlay.name, 13, NAME, y, CONTROL - 12, y + ROW, draw.LEFT, (open or hovered) and theme.text or offName)
 
     local percent = slider(overlay, middle, math.floor(config[overlay.scaleKey] * 100 + 0.5), open)
@@ -155,9 +159,18 @@ return function(dt, config, set, overlays)
     if extras then
       middle = y + 11
       for k, extra in ipairs(extras) do
-        local label, control = k == 1 and NAME or SECOND_LABEL, k == 1 and CONTROL or RIGHT - STEPPER
-        draw.text(extra[1], 12, label, middle - 12, control - 4, middle + 12, draw.LEFT, theme.dim)
-        stepper(control, middle, extra, config, set)
+        local isSwitch = extra[3] == nil
+        local label, control = k == 1 and NAME or SECOND_LABEL, k == 1 and CONTROL or RIGHT - (isSwitch and SWITCH or STEPPER)
+        local lit = false
+        if isSwitch then
+          local flipped, over = draw.button(extra.toggleId, label - 6, middle - 12, control + SWITCH + 6, middle + 12)
+          if flipped then set(extra[2], not config[extra[2]]) end
+          switch(extra.toggleId, control, middle, config[extra[2]], over, dt)
+          lit = over
+        else
+          stepper(control, middle, extra, config, set)
+        end
+        draw.text(extra[1], 12, label, middle - 12, control - 4, middle + 12, draw.LEFT, lit and theme.text or theme.dim)
       end
       y = y + EXTRA_ROW
     end

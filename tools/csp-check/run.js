@@ -30,6 +30,16 @@ lua.lua_pushstring(L, to_luastring(app));
 lua.lua_setglobal(L, to_luastring('APP'));
 lua.lua_pushstring(L, to_luastring(out));
 lua.lua_setglobal(L, to_luastring('OUT'));
+// Optional: PITWALL_SECTORS=0,0.2,0.5 (the start line, then where sectors end), for a track with other sectors.
+if (process.env.PITWALL_SECTORS) {
+  const list = process.env.PITWALL_SECTORS.split(',').map(Number);
+  lua.lua_createtable(L, list.length, 0);
+  list.forEach((at, k) => {
+    lua.lua_pushnumber(L, at);
+    lua.lua_rawseti(L, -2, k + 1);
+  });
+  lua.lua_setglobal(L, to_luastring('SECTOR_ENDS'));
+}
 // Optional: PITWALL_SIZE=<size of every overlay, 1 = 100%>, to see them all at one size.
 if (process.env.PITWALL_SIZE) {
   lua.lua_pushnumber(L, Number(process.env.PITWALL_SIZE));

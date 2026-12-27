@@ -1,6 +1,7 @@
 -- Runs the Pitwall CSP app against a mock of the CSP Lua API and a simulated
 -- race, and writes what each window drew as an SVG. APP and OUT are globals
--- set by run.js, and so is SIZE when it is asked for every overlay at one size.
+-- set by run.js, and so is SIZE when it is asked for every overlay at one
+-- size, and SECTOR_ENDS for a track with other sectors than the usual three.
 
 package.path = APP .. '/?.lua;' .. APP .. '/src/?.lua;' .. package.path
 function package.add(dir) end
@@ -186,6 +187,21 @@ local MODEL_NAMES = { ferrari_488_gt3 = 'Ferrari 488 GT3', porsche_911_gt3_r = '
                       mclaren_650_gt3 = 'McLaren 650 GT3', audi_r8_lms = 'Audi R8 LMS GT3 Evo II Endurance 2022' }
 local cars = {}
 
+-- The game's lists count from 0 and answer to #.
+local function list(values)
+  return setmetatable({}, { __index = function(_, k)
+    assert(type(k) == 'number' and k >= 0, 'lists of splits count from 0')
+    return values[k + 1]
+  end, __len = function() return #values end })
+end
+local SPLITS = SECTOR_ENDS or { 0, 0.31, 0.66 } -- the start line, then where sectors end
+sim.lapSplits = list(SPLITS)
+local function zeroes()
+  local t = {}
+  for k = 1, #SPLITS do t[k] = 0 end
+  return t
+end
+
 local function newCar(index)
   local wheels = {}
   for k = 0, 3 do
@@ -201,6 +217,8 @@ local function newCar(index)
     kersPresent = index == 0, kersMaxKJ = index == 0 and 4000 or 0, kersCharge = index == 0 and 0.62 or 0, kersInput = 0,
     kersCurrentKJ = 0, kersCharging = false, mgukDelivery = 3, mgukDeliveryCount = index == 0 and 4 or 0,
     mgukRecovery = 5, mguhChargingBatteries = true, performanceMeter = 0, isLapValid = true, wheels = wheels,
+    currentSplits = list({}), lastSplits = list({}), bestSplits = list(zeroes()), isLastLapValid = true,
+    splits = {}, bests = zeroes(),
     pace = 56 - index * 0.35, grid = 0.985 - index * 0.004,
   }
 end
@@ -252,6 +270,21 @@ local function step(dt)
       local before = car.splinePosition
       car.splinePosition = car.splinePosition + speed * dt / TRACK_LENGTH
       car.lapTimeMs = car.lapTimeMs + dt * 1000
+      -- A sector ends: at a point within the lap, or with the lap itself.
+      local finished = #car.splits + 1
+      local lineAt = SPLITS[finished + 1] or 1
+      if car.started and car.splinePosition >= lineAt and before < lineAt then
+        local sum = 0
+        for _, split in ipairs(car.splits) do sum = sum + split end
+        local split = math.floor(car.lapTimeMs) - sum
+        car.splits[finished] = split
+        if car.bests[finished] == 0 or split < car.bests[finished] then car.bests[finished] = split end
+        car.bestSplits = list(car.bests)
+        if finished == #SPLITS then
+          car.lastSplits, car.splits = list(car.splits), {}
+        end
+        car.currentSplits = list(car.splits)
+      end
       if car.splinePosition >= 1 then
         car.splinePosition = car.splinePosition - 1
         if car.started then
@@ -358,7 +391,7 @@ local function toSvg(list, width, height)
     math.ceil(width), math.ceil(height), width, height, table.concat(defs), table.concat(out, '\n'))
 end
 
-local WINDOWS = { 'Relative', 'Standings', 'Trackmap', 'Inputs', 'Boost', 'Delta', 'Fuel', 'Tyres', 'Radar', 'Flags' }
+local WINDOWS = { 'Relative', 'Standings', 'Trackmap', 'Inputs', 'Boost', 'Delta', 'Timing', 'Fuel', 'Tyres', 'Radar', 'Flags' }
 local report = {}
 
 local function drawAll(tag, dt)
@@ -424,6 +457,7 @@ local ok, err = xpcall(function()
   sim.raceFlagType = ac.FlagType.Caution
   for _ = 1, 20 do script.update(1 / 30) drawAll(nil, 1 / 30) end
   drawAll('race', 1 / 30)
+  if SECTOR_ENDS then return end -- another kind of track: the race was the test
   -- The hybrid system deploying, then charging: the battery bar's arrowheads.
   cars[0].kersInput, cars[0].kersCharging = 0.7, false
   for _ = 1, 15 do drawAll(nil, 1 / 30) end -- the bars take a moment to change colour
@@ -452,11 +486,111 @@ local ok, err = xpcall(function()
   assert(STORED.standingsRows == rows + 1, 'plus did not add a row')
   click('less standingsRows')
   assert(STORED.standingsRows == rows, 'minus did not take a row away')
+  click('toggle deltaSectors')
+  assert(STORED.deltaSectors == false, 'the switch did not turn the sectors off')
+  for _ = 1, 10 do drawAll(nil, 1 / 30) end
+  drawAll('nosectors', 1 / 30)
+  click('toggle deltaSectors')
+  assert(STORED.deltaSectors == true, 'the switch did not turn the sectors on again')
   for _ = 1, 9 do click('less relativeAhead') end
   assert(STORED.relativeAhead == 1, 'minus went past the smallest value')
   click('more relativeAhead') click('more relativeAhead')
   click('close')
   assert(openWindows.main == false, 'the close button did not close the window')
+
+  if #SPLITS == 3 then
+    -- Sector times, moment by moment: what the Lap timing overlay says.
+    local car, purple = cars[0], nil
+    local function read(window, dt)
+      ops, path, extent = {}, {}, vec2(0, 0)
+      script[window](dt)
+      local words = {}
+      purple = 0
+      for _, op in ipairs(ops) do
+        if op[1] == 'text' then
+          words[#words + 1] = op[2]
+          if op[9] == col(require('theme').fastest) then purple = purple + 1 end
+        end
+      end
+      return table.concat(words)
+    end
+    local function says()
+      for _ = 1, 3 do script.update(1) end
+      return read('windowTiming', 1 / 30)
+    end
+    local function expect(text, what)
+      local said = says()
+      assert(said:find(text, 1, true), what .. ': no "' .. text .. '" in ' .. said)
+    end
+    for index = 0, sim.carsCount - 1 do cars[index].bestSplits = list({ 29000, 32000, 28000 }) end
+    car.bestSplits, car.currentSplits = list({ 30000, 31000, 29000 }), list({})
+    sim.focusedCar = 1
+    says()
+    sim.focusedCar = 0
+    car.lapTimeMs = 12340
+    expect('S112.3S231.000S329.000', 'first sector running')
+    expect('Best possible1:30.000', 'best sectors added up')
+    car.lapTimeMs, car.currentSplits, car.bestSplits = 47300, list({ 29900 }), list({ 29900, 31000, 29000 })
+    expect('S129.900-0.100S217.4S329.000', 'first sector faster')
+    assert(purple == 0, 'purple for a sector somebody else did faster')
+    car.lapTimeMs, car.currentSplits, car.bestSplits = 60500, list({ 29900, 30500 }), list({ 29900, 30500, 29000 })
+    expect('S230.500-0.500S30.1', 'second sector fastest of all')
+    assert(purple > 0, 'no purple for the fastest sector of the session')
+    car.lapTimeMs, car.currentSplits, car.lastSplits = 1000, list({}), list({ 29900, 30500, 29400 })
+    expect('S11.0S230.500-0.500S329.400+0.400', 'lap finished, its sectors still up')
+    car.lapTimeMs = 7000
+    expect('S17.0S230.500S329.000', 'the finished lap cleared away')
+    car.lapTimeMs, car.currentSplits = 95000, list({ 95000 })
+    expect('S11:35.000+65.1S20.0', 'a sector of over a minute')
+    car.lapTimeMs, car.currentSplits = 500, list({})
+    expect('S10.5S230.500S329.000', 'a lap cut short leaves nothing behind')
+
+    -- The Delta's banner: for a lap that beats an earlier one, and only then.
+    local function finishLap(time, tag)
+      car.previousLapTimeMs, car.lapTimeMs = time, 10
+      if car.bestLapTimeMs == 0 or time < car.bestLapTimeMs then car.bestLapTimeMs = time end
+      local said = ''
+      for frame = 1, 30 do
+        car.lapTimeMs = car.lapTimeMs + 1000 / 30
+        said = read('windowDelta', 1 / 30)
+        if tag and frame % 5 == 0 then WRITE(string.format('%s/%s-%02d.svg', OUT, tag, frame), toSvg(ops, extent.x, extent.y)) end
+      end
+      return said
+    end
+    local function shows(said, text, what) assert(said:find(text, 1, true), what .. ': no "' .. text .. '" in ' .. said) end
+    local function quiet(said, what)
+      assert(not said:find('Fastest lap', 1, true) and not said:find('Personal best', 1, true), what .. ': a banner in ' .. said)
+    end
+    local function wait(tag)
+      local said
+      for frame = 1, 110 do
+        said = read('windowDelta', 1 / 30)
+        if tag and frame % 5 == 0 then WRITE(string.format('%s/%s-%03d.svg', OUT, tag, frame), toSvg(ops, extent.x, extent.y)) end
+      end
+      return said
+    end
+    for index = 1, sim.carsCount - 1 do cars[index].bestLapTimeMs = 89000 + index end
+    sim.currentSessionIndex = 7
+    car.bestLapTimeMs = 0
+    script.update(1)
+    read('windowDelta', 1 / 30)
+    quiet(finishLap(89500), 'first lap of the session')
+    local said = finishLap(89200)
+    shows(said, 'Personal best1:29.200-0.300', 'better than before, but not than everybody')
+    quiet(wait(), 'after the banner')
+    shows(finishLap(88119, 'fastest'), 'Fastest lap1:28.119-1.081', 'fastest of all')
+    quiet(wait('fastest-out'), 'after the banner')
+    quiet(finishLap(88400), 'a slower lap')
+    quiet(finishLap(88119), 'the same time again')
+    car.bestLapTimeMs = 0
+    sim.currentSessionIndex = 8
+    script.update(1)
+    quiet(read('windowDelta', 1 / 30), 'a new session')
+    car.bestLapTimeMs, sim.focusedCar = 95000, 1
+    script.update(1)
+    quiet(read('windowDelta', 1 / 30), 'watching a faster car')
+    sim.focusedCar = 0
+  end
 
   -- Scenario 2: qualifying at another scale, 30 cars would not fit: 5 rows, chequered flag, no hybrid.
   sim.currentSessionIndex = 1

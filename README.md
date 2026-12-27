@@ -1,10 +1,10 @@
 # Pitwall
 
 Race overlays for **Assetto Corsa**, drawn inside the game by
-[Custom Shaders Patch](https://acstuff.club/patch/). Ten overlays you can
+[Custom Shaders Patch](https://acstuff.club/patch/). Eleven overlays you can
 switch on, drag into place and resize; no extra program runs beside the game.
 
-![The ten overlays](docs/images/pitwall.png)
+![The eleven overlays](docs/images/pitwall.png)
 
 *Drawn by the project's test rig from a simulated race, not a screenshot of
 the game. Names are made up.*
@@ -18,7 +18,8 @@ the game. Names are made up.*
 | Track map | The circuit with every car on it, numbered by position and coloured by car model |
 | Inputs | A four-second graph of throttle and brake, a bar for each pedal (clutch, brake, throttle) with what it reads now, gear, speed and the steering wheel |
 | Boost | For a hybrid car: what is left of this lap's deployment allowance and the battery as two bars, each with a tick and a figure for where it stood when the last lap ended, and the deploy, regen and MGU-H settings. The bars fade to red while energy is deployed, and the battery turns green while it recharges |
-| Delta | The time ahead of (green) or behind (red) your best lap of the session, as a number over a bar that grows from its middle, with the best lap, the last lap and the time this lap is heading for |
+| Delta | The time ahead of (green) or behind (red) your best lap of the session, as a number over a bar that grows from its middle, with the best lap, the last lap and the time this lap is heading for. Your sectors and the running lap time can be shown with it. When you beat your best lap the bar grows into a banner with the time: purple for the fastest lap of the session, green for your own best |
+| Lap timing | The lap you are driving, each sector's time against your best (purple: the fastest of anyone in the session, green: your best, yellow: slower), and the lap your best sectors add up to |
 | Fuel | What is in the tank, fuel per lap, laps of fuel left, and whether it reaches the flag or how much to add |
 | Tyres | Temperature across each tread (inner, middle, outer), core temperature, pressure and life. Colours are measured against the temperature the compound works best at |
 | Radar | The cars within about two car lengths, drawn around yours, with a red edge on the side where one is alongside |
@@ -53,7 +54,8 @@ The Pitwall window has a switch and a size slider (60% to 200%) for every overla
   see its outline.
 - **Relative**: how many cars to show ahead and behind (1 to 6 each).
 - **Standings**: how many rows (3 to 30).
-- **Delta**: how many seconds fill half the bar (Bar range, 1 to 5).
+- **Delta**: how many seconds fill half the bar (Bar range, 1 to 5), and
+  whether it shows your sectors.
 
 ## Good to know
 

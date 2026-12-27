@@ -12,6 +12,8 @@ local standings = require('standings')
 local trackmap = require('trackmap')
 local inputs = require('inputs')
 local boost = require('boost')
+local sectors = require('sectors')
+local timing = require('timing')
 local delta = require('delta')
 local fuel = require('fuel')
 local tyres = require('tyres')
@@ -27,6 +29,7 @@ local OVERLAYS = {
   { id = 'inputs', name = 'Inputs', scaleKey = 'scaleInputs' },
   { id = 'boost', name = 'Boost', scaleKey = 'scaleBoost' },
   { id = 'delta', name = 'Delta', scaleKey = 'scaleDelta' },
+  { id = 'timing', name = 'Lap timing', scaleKey = 'scaleTiming' },
   { id = 'fuel', name = 'Fuel', scaleKey = 'scaleFuel' },
   { id = 'tyres', name = 'Tyres', scaleKey = 'scaleTyres' },
   { id = 'radar', name = 'Radar', scaleKey = 'scaleRadar' },
@@ -36,7 +39,8 @@ local OVERLAYS = {
 local DEFAULTS = {
   scaleRelative = 1, scaleStandings = 1, scaleTrackmap = 1, scaleInputs = 1, scaleDelta = 1,
   scaleFuel = 1, scaleTyres = 1, scaleRadar = 1, scaleFlags = 1, scaleBoost = 1,
-  relativeAhead = 3, relativeBehind = 3, standingsRows = 12, deltaRange = 2,
+  scaleTiming = 1,
+  relativeAhead = 3, relativeBehind = 3, standingsRows = 12, deltaRange = 2, deltaSectors = true,
 }
 
 -- Kept by the game between sessions. `config` is a plain copy for the
@@ -61,6 +65,7 @@ function script.update(dt)
   state.update(dt)
   inputs.update(dt)
   boost.update(dt)
+  sectors.update(dt)
   fuel.update(dt)
 end
 
@@ -70,6 +75,7 @@ function script.windowTrackmap(dt) show(trackmap, 'scaleTrackmap', dt) end
 function script.windowInputs(dt) show(inputs.draw, 'scaleInputs', dt) end
 function script.windowBoost(dt) show(boost.draw, 'scaleBoost', dt) end
 function script.windowDelta(dt) show(delta, 'scaleDelta', dt) end
+function script.windowTiming(dt) show(timing, 'scaleTiming', dt) end
 function script.windowFuel(dt) show(fuel.draw, 'scaleFuel', dt) end
 function script.windowTyres(dt) show(tyres, 'scaleTyres', dt) end
 function script.windowRadar(dt) show(radar, 'scaleRadar', dt) end

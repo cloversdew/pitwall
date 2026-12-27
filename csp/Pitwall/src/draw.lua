@@ -103,6 +103,27 @@ function draw.gradient(x1, y1, x2, y2, top, bottom, rounding, corners)
   ui.endGradientShade(p3:set(p1.x, p1.y), p4:set(p1.x, p2.y), top, bottom, true)
 end
 
+--- A slanted glint of light, strongest along its middle and gone at its
+--- sides, that never reaches past `min` and `max`.
+local clear = rgbm(1, 1, 1, 0)
+function draw.glint(x, width, lean, y1, y2, min, max, light)
+  local function across(at) return originX + math.max(min, math.min(max, at)) * scale end
+  local top, bottom = originY + y1 * scale, originY + y2 * scale
+  local half, middle = width / 2, originY + (y1 + y2) / 2 * scale
+  -- Shaded square to its slanted sides, so that they fade out along their length.
+  local tall = y2 - y1
+  local step = half * tall * scale / (tall * tall + 4 * lean * lean)
+  for side = 0, 1 do
+    local left = x + side * half
+    ui.beginGradientShade()
+    ui.drawQuadFilled(p1:set(across(left + lean), top), p2:set(across(left + half + lean), top),
+      p3:set(across(left + half - lean), bottom), p4:set(across(left - lean), bottom), white)
+    local from = originX + left * scale
+    ui.endGradientShade(p1:set(from, middle), p2:set(from + step * tall, middle + step * 2 * lean),
+      side == 0 and clear or light, side == 0 and light or clear, true)
+  end
+end
+
 -- A soft shadow is a stack of see-through boxes, each a step larger than
 -- the one above it. The outer ones are the faintest, so the shadow is
 -- darkest against what casts it and fades away without a rim.

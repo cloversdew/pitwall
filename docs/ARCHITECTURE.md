@@ -333,7 +333,8 @@ Shaders Patch Lua app, drawn by the game in its own frame.
   the shared data (order, gap history, session, car names and colours),
   recalculated a few times a second; the overlays draw from it every frame.
   `draw.lua` maps "design pixels" to the window at the overlay's scale and
-  allocates nothing per call; `theme.lua` has the colours. `menu.lua` is the
+  allocates nothing per call; `theme.lua` has the colours. `sectors.lua`
+  has the sector times that Lap timing and the Delta share. `menu.lua` is the
   settings window: drawn the same way, with the game's invisible buttons
   (`draw.button`) under what can be clicked.
 - **Type** is Rubik in two weights (regular and semibold). The two font
@@ -388,7 +389,10 @@ Shaders Patch Lua app, drawn by the game in its own frame.
   without script errors, overlays drag by their body, and the game keeps
   positions, open windows and the size sliders' values.
 - **Not yet tested in the game**: the settings window as `menu.lua` draws it
-  (clicks, slider drags, moving it by its body, its close button); how the overlays look next to the
+  (clicks, slider drags, moving it by its body, its close button); sector
+  times (`car.currentSplits`, `lastSplits`, `bestSplits`, `sim.lapSplits`:
+  when each list changes at the end of a lap, and whether other cars have
+  them); the Delta's banner for a faster lap; how the overlays look next to the
   simulation's pictures, including that Rubik loads from the app's `fonts`
   folder in both weights (if it does not, DirectWrite falls back to another
   face and the figure cells still hold); what drawing figures a character at a

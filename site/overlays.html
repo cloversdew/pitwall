@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The ten overlays: Pitwall</title>
-<meta name="description" content="Standings, Relative, Inputs, Delta, Boost, Fuel, Tyres, Track map, Radar and Flags: what each Pitwall overlay shows.">
+<title>The eleven overlays: Pitwall</title>
+<meta name="description" content="Standings, Relative, Inputs, Boost, Delta, Lap timing, Fuel, Tyres, Track map, Radar and Flags: what each Pitwall overlay shows.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101113'/%3E%3Cpath d='M15 6h7l-5 20h-7z' fill='%23f6c12f'/%3E%3C/svg%3E">
@@ -40,7 +40,7 @@
   <div class="page-head">
     <div class="wrap">
       <div class="section-head">
-        <h1>Ten overlays</h1>
+        <h1>Eleven overlays</h1>
         <div>
           <p class="lead">Each has a switch and a size slider in the Pitwall window. In the Relative and Standings every car has a slanted stripe in the colour of its model, and gaps that are still estimates are dimmed.</p>
           <p class="small" style="margin-top: 12px">The pictures are drawn by the project's test rig from a simulated race. They are not screenshots of the game.</p>
@@ -66,7 +66,7 @@
           </div>
         </article>
 
-        <article class="tile t-6" id="inputs">
+        <article class="tile t-7" id="inputs">
           <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Inputs overlay, drawn from a simulated race"><img src="media/inputs.png" width="468" height="96" alt="Inputs: gear 3, 139 km/h, steering wheel, throttle and brake graph, and three pedal bars with the brake at 40" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">3</span>Inputs</h2>
@@ -74,36 +74,45 @@
           </div>
         </article>
 
-        <article class="tile t-6" id="delta">
-          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Delta overlay, drawn from a simulated race"><img src="media/delta.png" width="420" height="104" alt="Delta: minus 0.099 in green over a bar, with the best lap, the last lap and the predicted lap time" loading="lazy"></div>
-          <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">4</span>Delta</h2>
-            <p>The time ahead of (green) or behind (red) your best lap of the session, as a number over a bar that grows from its middle, with the best lap, the last lap and the time this lap is heading for.</p>
-            <p class="small">Set how many seconds fill half the bar, 1 to 5</p>
-          </div>
-        </article>
-
-        <article class="tile t-4 t-row" id="boost">
+        <article class="tile t-5" id="boost">
           <div class="tile-stage"><img src="media/boost.png" width="340" height="108" alt="Boost while deploying: both bars red, this lap's deployment at 37 percent and the battery at 62, with last lap's 34 and 62 beside them" loading="lazy"></div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">5</span>Boost</h2>
+            <h2 class="tile-name"><span class="pos">4</span>Boost</h2>
             <p>For a hybrid car: what is left of this lap's deployment allowance and the battery as two bars, each with a tick and a figure for where it stood when the last lap ended, and the deploy, regen and MGU-H settings. The bars fade to red while energy is deployed, and the battery turns green while it recharges.</p>
             <p class="small">Stays hidden unless the car has a hybrid system</p>
           </div>
         </article>
 
-        <article class="tile t-4" id="fuel">
+        <article class="tile t-6" id="delta">
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Delta overlay, drawn from a simulated race"><img src="media/delta.png" width="420" height="152" alt="Delta: minus 0.099 in green over a bar, three sector times, and this lap, the best, the last and the predicted lap time" loading="lazy"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">5</span>Delta</h2>
+            <p>The time ahead of (green) or behind (red) your best lap of the session, as a number over a bar that grows from its middle, with the best lap, the last lap and the time this lap is heading for. Your sectors and the running lap time can join them. Beat your best lap and the bar grows into a banner with the time.</p>
+            <p class="small">Set how many seconds fill half the bar, 1 to 5, and switch sectors on or off</p>
+          </div>
+        </article>
+
+        <article class="tile t-6" id="timing">
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Lap timing overlay, drawn from a simulated race"><img src="media/timing.png" width="420" height="154" alt="Lap timing: the lap being driven at 1:24.4, the first sector slower in yellow, the second fastest of all in purple, the third running, and the best possible lap" loading="lazy"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">6</span>Lap timing</h2>
+            <p>The lap you are driving and each sector's time against your best: purple for the fastest of anyone in the session, green for your own best, yellow for slower. Under them, the lap your best sectors add up to.</p>
+            <p class="small">On tracks with more than three sectors it follows the car</p>
+          </div>
+        </article>
+
+        <article class="tile t-6 t-pair" id="fuel">
           <div class="tile-stage"><img src="media/fuel.png" width="340" height="168" alt="Fuel: 52.2 of 110 litres, 3.98 per lap, 13.1 laps left, enough to finish" loading="lazy"></div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">6</span>Fuel</h2>
+            <h2 class="tile-name"><span class="pos">7</span>Fuel</h2>
             <p>What is in the tank, fuel per lap, laps of fuel left, and whether it reaches the flag or how much to add.</p>
           </div>
         </article>
 
-        <article class="tile t-4" id="tyres">
+        <article class="tile t-6 t-pair" id="tyres">
           <div class="tile-stage"><img src="media/tyres.png" width="280" height="192" alt="Tyres: four tyres with tread temperature bars, core temperature, pressure and life" loading="lazy"></div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">7</span>Tyres</h2>
+            <h2 class="tile-name"><span class="pos">8</span>Tyres</h2>
             <p>Temperature across each tread (inner, middle, outer), core temperature, pressure and life. Colours are measured against the temperature the compound works best at.</p>
           </div>
         </article>
@@ -111,7 +120,7 @@
         <article class="tile t-6 t-pair" id="track-map">
           <div class="tile-stage"><img src="media/trackmap.png" width="240" height="240" alt="Track map: the circuit outline with numbered car markers" loading="lazy"></div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">8</span>Track map</h2>
+            <h2 class="tile-name"><span class="pos">9</span>Track map</h2>
             <p>The circuit with every car on it, numbered by position and coloured by car model.</p>
           </div>
         </article>
@@ -119,7 +128,7 @@
         <article class="tile t-6 t-pair" id="radar">
           <div class="tile-stage"><img src="media/radar.png" width="160" height="216" alt="Radar: your car in gold, a car alongside in red and a red edge on that side" loading="lazy"></div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">9</span>Radar</h2>
+            <h2 class="tile-name"><span class="pos">10</span>Radar</h2>
             <p>The cars within about two car lengths, drawn around yours, with a red edge on the side where one is alongside.</p>
             <p class="small">Stays hidden until there is something to show</p>
           </div>
@@ -137,7 +146,7 @@
             </div>
           </div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">10</span>Flags</h2>
+            <h2 class="tile-name"><span class="pos">11</span>Flags</h2>
             <p>A block in the colour of the flag while one is out, with what it asks of you.</p>
             <p class="small">Stays hidden until there is something to show</p>
           </div>
