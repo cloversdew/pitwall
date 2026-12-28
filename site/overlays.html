@@ -66,28 +66,27 @@
           </div>
         </article>
 
-        <article class="tile t-7" id="inputs">
-          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Inputs overlay, drawn from a simulated race"><img src="media/inputs.png" width="468" height="96" alt="Inputs: gear 3, 139 km/h, steering wheel, throttle and brake graph, and three pedal bars with the brake at 40" loading="lazy"></div>
+        <article class="tile t-12" id="inputs">
+          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Inputs overlay in its five styles, drawn from the same simulated corner">
+            <div class="style-set">
+              <figure class="tall"><img src="media/inputs-card.png" width="236" height="146" alt="Card: gear 4 and 145 km/h over a filled graph, with a thin bar for each pedal along the bottom" loading="lazy"><figcaption class="small">Card</figcaption></figure>
+              <figure><img src="media/inputs-slanted.png" width="470" height="60" alt="Slanted: gear 4 on a gold plate, 145 km/h, a filled graph and a lit throttle plate at 78" loading="lazy"><figcaption class="small">Slanted</figcaption></figure>
+              <figure><img src="media/inputs-bars.png" width="440" height="92" alt="Into the bars: a filled graph running into a brake bar and a throttle bar at 78, with gear 4 and 145 km/h" loading="lazy"><figcaption class="small">Into the bars</figcaption></figure>
+              <figure><img src="media/inputs-floating.png" width="430" height="88" alt="Floating: a filled graph without a panel, 78 beside its live end, with gear 4 and 145 km/h" loading="lazy"><figcaption class="small">Floating</figcaption></figure>
+              <figure><img src="media/inputs.png" width="468" height="96" alt="Classic: gear 4, 145 km/h, steering wheel, throttle and brake lines, and three pedal bars with the throttle at 78" loading="lazy"><figcaption class="small">Classic</figcaption></figure>
+            </div>
+          </div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">3</span>Inputs</h2>
-            <p>A four-second graph of throttle and brake, a bar for each pedal (clutch, brake, throttle) with what it reads now, gear, speed and the steering wheel.</p>
-            <p class="small">Four more styles are built around a filled graph: Card, Slanted, Into the bars and Floating</p>
-          </div>
-        </article>
-
-        <article class="tile t-5" id="boost">
-          <div class="tile-stage"><img src="media/boost.png" width="340" height="108" alt="Boost while deploying: both bars red, this lap's deployment at 37 percent and the battery at 62, with last lap's 34 and 62 beside them" loading="lazy"></div>
-          <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">4</span>Boost</h2>
-            <p>For a hybrid car: what is left of this lap's deployment allowance and the battery as two bars, each with a tick and a figure for where it stood when the last lap ended, and the deploy, regen and MGU-H settings. The bars fade to red while energy is deployed, and the battery turns green while it recharges.</p>
-            <p class="small">Stays hidden unless the car has a hybrid system</p>
+            <p>The last four seconds of throttle and brake with your gear and speed, in five styles. The filled graphs turn gold where ABS or traction control cut in; Classic has the steering wheel and a bar for each pedal.</p>
+            <p class="small">Pick a style, and in all but Classic switch percentages, ABS and TC, a rev light, steering and clutch on or off</p>
           </div>
         </article>
 
         <article class="tile t-6" id="delta">
           <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Delta overlay, drawn from a simulated race"><img src="media/delta.png" width="420" height="152" alt="Delta: minus 0.099 in green over a bar, three sector times, and this lap, the best, the last and the predicted lap time" loading="lazy"></div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">5</span>Delta</h2>
+            <h2 class="tile-name"><span class="pos">4</span>Delta</h2>
             <p>The time ahead of (green) or behind (red) your best lap of the session, as a number over a bar that grows from its middle, with the best lap, the last lap and the time this lap is heading for. Your sectors and the running lap time can join them. Beat your best lap and the bar grows into a banner with the time.</p>
             <p class="small">Set how many seconds fill half the bar, 1 to 5, and switch sectors on or off</p>
           </div>
@@ -96,9 +95,18 @@
         <article class="tile t-6" id="timing">
           <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Lap timing overlay, drawn from a simulated race"><img src="media/timing.png" width="420" height="154" alt="Lap timing: the lap being driven at 1:24.4, the first sector slower in yellow, the second fastest of all in purple, the third running, and the best possible lap" loading="lazy"></div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">6</span>Lap timing</h2>
+            <h2 class="tile-name"><span class="pos">5</span>Lap timing</h2>
             <p>The lap you are driving and each sector's time against your best: purple for the fastest of anyone in the session, green for your own best, yellow for slower. Under them, the lap your best sectors add up to.</p>
             <p class="small">On tracks with more than three sectors it follows the car</p>
+          </div>
+        </article>
+
+        <article class="tile t-6 t-pair" id="boost">
+          <div class="tile-stage"><img src="media/boost.png" width="340" height="108" alt="Boost while deploying: both bars red, this lap's deployment at 37 percent and the battery at 62, with last lap's 34 and 62 beside them" loading="lazy"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">6</span>Boost</h2>
+            <p>For a hybrid car: what is left of this lap's deployment allowance and the battery as two bars, each with a tick and a figure for where it stood when the last lap ended, and the deploy, regen and MGU-H settings. The bars fade to red while energy is deployed, and the battery turns green while it recharges.</p>
+            <p class="small">Stays hidden unless the car has a hybrid system</p>
           </div>
         </article>
 
@@ -110,7 +118,7 @@
           </div>
         </article>
 
-        <article class="tile t-6 t-pair" id="tyres">
+        <article class="tile t-4" id="tyres">
           <div class="tile-stage"><img src="media/tyres.png" width="280" height="192" alt="Tyres: four tyres with tread temperature bars, core temperature, pressure and life" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">8</span>Tyres</h2>
@@ -118,7 +126,7 @@
           </div>
         </article>
 
-        <article class="tile t-6 t-pair" id="track-map">
+        <article class="tile t-4" id="track-map">
           <div class="tile-stage"><img src="media/trackmap.png" width="240" height="240" alt="Track map: the circuit outline with numbered car markers" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">9</span>Track map</h2>
@@ -126,7 +134,7 @@
           </div>
         </article>
 
-        <article class="tile t-6 t-pair" id="radar">
+        <article class="tile t-4 t-row" id="radar">
           <div class="tile-stage"><img src="media/radar.png" width="160" height="216" alt="Radar: your car in gold, a car alongside in red and a red edge on that side" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">10</span>Radar</h2>
