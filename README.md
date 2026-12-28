@@ -4,10 +4,10 @@ Race overlays for **Assetto Corsa**, drawn inside the game by
 [Custom Shaders Patch](https://acstuff.club/patch/). Eleven overlays you can
 switch on, drag into place and resize; no extra program runs beside the game.
 
-![The eleven overlays](docs/images/pitwall.png)
+![The eleven overlays, with Inputs in its five styles](docs/images/pitwall.png)
 
 *Drawn by the project's test rig from a simulated race, not a screenshot of
-the game. Names are made up.*
+the game. Names are made up. The two bottom rows are the five styles of Inputs.*
 
 ## Overlays
 
