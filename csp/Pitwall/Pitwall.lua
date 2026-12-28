@@ -41,6 +41,8 @@ local DEFAULTS = {
   scaleFuel = 1, scaleTyres = 1, scaleRadar = 1, scaleFlags = 1, scaleBoost = 1,
   scaleTiming = 1,
   relativeAhead = 3, relativeBehind = 3, standingsRows = 12, deltaRange = 2, deltaSectors = true,
+  inputsStyle = 1, inputsPercent = true, inputsAssists = true, inputsRevs = false, inputsSteering = false,
+  inputsClutch = false,
 }
 
 -- Kept by the game between sessions. `config` is a plain copy for the

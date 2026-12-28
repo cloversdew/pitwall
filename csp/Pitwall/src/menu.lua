@@ -5,9 +5,10 @@
 
 local draw = require('draw')
 local theme = require('theme')
+local inputs = require('inputs')
 
 local WIDTH = 400
-local ROW, EXTRA_ROW = 34, 32
+local ROW, EXTRA_ROW, EXTRA_END = 34, 28, 4 -- an overlay, a line of its own settings, the room after those
 local PADDING = 6
 local FOOTER = 54
 local SIZE_MIN, SIZE_MAX, SIZE_STEP = 60, 200, 5 -- percent
@@ -20,17 +21,24 @@ local SECOND_LABEL = 240
 local SWITCH = 30
 local STEPPER, STEPPER_BUTTON = 72, 24
 
--- What only one overlay has: the label, the key it is stored under, and for
--- a number its range and how it is written. Without a range it is a switch.
+-- What only one overlay has, two to a line: the label, the key it is stored
+-- under, and for a number its range and how it is written. Without a range it
+-- is a switch; with a list of names it is a choice, which takes a whole line.
+-- Lines with a `when` are only there while it holds.
+local function hasParts(config) return config.inputsStyle > 1 end
 local EXTRAS = {
   relative = {
-    { 'Cars ahead', 'relativeAhead', 1, 6, '%d' },
-    { 'Cars behind', 'relativeBehind', 1, 6, '%d' },
+    { { 'Cars ahead', 'relativeAhead', 1, 6, '%d' }, { 'Cars behind', 'relativeBehind', 1, 6, '%d' } },
   },
-  standings = { { 'Rows', 'standingsRows', 3, 30, '%d' } },
+  standings = { { { 'Rows', 'standingsRows', 3, 30, '%d' } } },
+  inputs = {
+    { { 'Style', 'inputsStyle', names = inputs.NAMES } },
+    { { 'Percentages', 'inputsPercent' }, { 'ABS and TC', 'inputsAssists' }, when = hasParts },
+    { { 'Rev light', 'inputsRevs' }, { 'Steering', 'inputsSteering' }, when = hasParts },
+    { { 'Clutch', 'inputsClutch' }, when = hasParts },
+  },
   delta = {
-    { 'Bar range', 'deltaRange', 1, 5, '±%d s' },
-    { 'Sectors', 'deltaSectors' },
+    { { 'Bar range', 'deltaRange', 1, 5, '±%d s' }, { 'Sectors', 'deltaSectors' } },
   },
 }
 
@@ -104,6 +112,59 @@ local function stepper(x, y, extra, config, set)
   draw.text(string.format(extra[5], config[key]), 13, x + 18, top, right - 18, bottom, draw.CENTER, theme.text, draw.fonts.semi)
 end
 
+--- One of a list of names, between two arrows. It goes round, and a click on
+--- the name takes the next one too.
+local function choice(x1, x2, y, extra, config, set)
+  local key, names = extra[2], extra.names
+  local top, bottom = y - 12, y + 12
+  local back, backHovered = draw.button(extra.lessId, x1, top, x1 + STEPPER_BUTTON, bottom)
+  local on, onHovered = draw.button(extra.moreId, x1 + STEPPER_BUTTON, top, x2, bottom)
+  local value = names[config[key]] and config[key] or 1
+  if back then value = (value - 2) % #names + 1 elseif on then value = value % #names + 1 end
+  if value ~= config[key] then set(key, value) end
+
+  theme.well(x1, top, x2, bottom, 5)
+  draw.frame(x1, top, x2, bottom, theme.panelEdge, 5, 1)
+  local function arrow(x, side, color)
+    draw.point(x - 2 * side, y - 4)
+    draw.point(x + 2 * side, y)
+    draw.point(x - 2 * side, y + 4)
+    draw.stroke(color, false, 1.5)
+  end
+  arrow(x1 + 13, -1, backHovered and theme.text or theme.dim)
+  arrow(x2 - 13, 1, onHovered and theme.text or theme.dim)
+  draw.text(names[value], 13, x1 + STEPPER_BUTTON, top, x2 - STEPPER_BUTTON, bottom, draw.CENTER, theme.text, draw.fonts.semi)
+end
+
+--- One line of an overlay's own settings.
+local function extraLine(line, middle, config, set, dt)
+  for k, extra in ipairs(line) do
+    local isSwitch = extra[3] == nil and not extra.names
+    local label, control = k == 1 and NAME or SECOND_LABEL, k == 1 and CONTROL or RIGHT - (isSwitch and SWITCH or STEPPER)
+    local lit = false
+    if extra.names then
+      choice(control, CONTROL_END, middle, extra, config, set)
+    elseif isSwitch then
+      local flipped, over = draw.button(extra.toggleId, label - 6, middle - 12, control + SWITCH + 6, middle + 12)
+      if flipped then set(extra[2], not config[extra[2]]) end
+      switch(extra.toggleId, control, middle, config[extra[2]], over, dt)
+      lit = over
+    else
+      stepper(control, middle, extra, config, set)
+    end
+    draw.text(extra[1], 12, label, middle - 12, control - 4, middle + 12, draw.LEFT, lit and theme.text or theme.dim)
+  end
+end
+
+--- How tall an overlay's own settings are now.
+local function extrasHeight(lines, config)
+  local height = EXTRA_END
+  for _, line in ipairs(lines) do
+    if not line.when or line.when(config) then height = height + EXTRA_ROW end
+  end
+  return height
+end
+
 local function closeButton()
   local size = theme.headerHeight
   local pressed, hovered = draw.button('close', WIDTH - size, 0, WIDTH, size)
@@ -114,9 +175,11 @@ local function closeButton()
 end
 
 -- Names for the game's buttons, made once instead of on every frame.
-for _, extras in pairs(EXTRAS) do
-  for _, extra in ipairs(extras) do
-    extra.lessId, extra.moreId, extra.toggleId = 'less ' .. extra[2], 'more ' .. extra[2], 'toggle ' .. extra[2]
+for _, lines in pairs(EXTRAS) do
+  for _, line in ipairs(lines) do
+    for _, extra in ipairs(line) do
+      extra.lessId, extra.moreId, extra.toggleId = 'less ' .. extra[2], 'more ' .. extra[2], 'toggle ' .. extra[2]
+    end
   end
 end
 
@@ -125,7 +188,7 @@ end
 return function(dt, config, set, overlays)
   local height = theme.headerHeight + PADDING * 2 + FOOTER
   for _, overlay in ipairs(overlays) do
-    height = height + ROW + (EXTRAS[overlay.id] and EXTRA_ROW or 0)
+    height = height + ROW + (EXTRAS[overlay.id] and extrasHeight(EXTRAS[overlay.id], config) or 0)
   end
 
   draw.begin(1, WIDTH, height)
@@ -155,24 +218,17 @@ return function(dt, config, set, overlays)
     if percent and percent / 100 ~= config[overlay.scaleKey] then set(overlay.scaleKey, percent / 100) end
     y = y + ROW
 
-    local extras = EXTRAS[overlay.id]
-    if extras then
-      middle = y + 11
-      for k, extra in ipairs(extras) do
-        local isSwitch = extra[3] == nil
-        local label, control = k == 1 and NAME or SECOND_LABEL, k == 1 and CONTROL or RIGHT - (isSwitch and SWITCH or STEPPER)
-        local lit = false
-        if isSwitch then
-          local flipped, over = draw.button(extra.toggleId, label - 6, middle - 12, control + SWITCH + 6, middle + 12)
-          if flipped then set(extra[2], not config[extra[2]]) end
-          switch(extra.toggleId, control, middle, config[extra[2]], over, dt)
-          lit = over
-        else
-          stepper(control, middle, extra, config, set)
+    local lines = EXTRAS[overlay.id]
+    if lines then
+      -- Measured before anything is clicked: the window was sized for these lines.
+      local below = y + extrasHeight(lines, config)
+      for _, line in ipairs(lines) do
+        if y + EXTRA_ROW < below and (not line.when or line.when(config)) then
+          extraLine(line, y + 11, config, set, dt)
+          y = y + EXTRA_ROW
         end
-        draw.text(extra[1], 12, label, middle - 12, control - 4, middle + 12, draw.LEFT, lit and theme.text or theme.dim)
       end
-      y = y + EXTRA_ROW
+      y = below
     end
   end
 

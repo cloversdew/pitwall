@@ -334,7 +334,9 @@ Shaders Patch Lua app, drawn by the game in its own frame.
   recalculated a few times a second; the overlays draw from it every frame.
   `draw.lua` maps "design pixels" to the window at the overlay's scale and
   allocates nothing per call; `theme.lua` has the colours. `sectors.lua`
-  has the sector times that Lap timing and the Delta share. `menu.lua` is the
+  has the sector times that Lap timing and the Delta share. `pedals.lua` keeps
+  the last four seconds of the pedals and draws the graph; `inputs.lua` has the
+  classic style of Inputs and `inputstyles.lua` the others. `menu.lua` is the
   settings window: drawn the same way, with the game's invisible buttons
   (`draw.button`) under what can be clicked.
 - **Type** is Rubik in two weights (regular and semibold). The two font
@@ -368,6 +370,11 @@ Shaders Patch Lua app, drawn by the game in its own frame.
   see-through boxes of growing size, the outer ones the faintest; every
   overlay's window is larger than its panel by `draw.margin` to make room
   for it.
+- **Filled graphs** are columns one screen pixel wide, each a rectangle with a
+  colour in every corner (`draw.patch`), under a line. Slanted pieces side by
+  side would show a seam where their softened edges meet; whole-pixel
+  rectangles have none. A stretch at one height is a single rectangle, so full
+  throttle costs one.
 - **Data** comes straight from CSP (`ac.getCar`, `ac.getSim`): no plugin, no
   shared memory, no interpolation. That also gives things the desktop app
   cannot have: the track outline from the first metre
@@ -392,7 +399,9 @@ Shaders Patch Lua app, drawn by the game in its own frame.
   (clicks, slider drags, moving it by its body, its close button); sector
   times (`car.currentSplits`, `lastSplits`, `bestSplits`, `sim.lapSplits`:
   when each list changes at the end of a lap, and whether other cars have
-  them); the Delta's banner for a faster lap; how the overlays look next to the
+  them); the Delta's banner for a faster lap; the styles of Inputs built around
+  a filled graph, and what `car.absInAction`, `tractionControlInAction` and
+  `rpmLimiter` say in different cars; how the overlays look next to the
   simulation's pictures, including that Rubik loads from the app's `fonts`
   folder in both weights (if it does not, DirectWrite falls back to another
   face and the figure cells still hold); what drawing figures a character at a

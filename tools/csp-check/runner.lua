@@ -63,8 +63,8 @@ function ui.drawRect(a, b, color, rounding, corners, thickness)
 end
 function ui.drawRectFilledMultiColor(a, b, tl, tr, br, bl)
   local x1, y1 = pt(a) local x2, y2 = pt(b)
-  ops[#ops + 1] = { 'fade', x1, y1, x2, y2, col(tl), col(tr) }
-  col(br) col(bl)
+  assert(x2 >= x1 and y2 >= y1, 'rect upside down')
+  ops[#ops + 1] = { 'fade', x1, y1, x2, y2, col(tl), col(tr), col(br), col(bl) }
 end
 -- Everything drawn between the two calls takes its colour from a gradient
 -- running from the first point to the second.
@@ -213,7 +213,8 @@ local function newCar(index)
     index = index, splinePosition = 0, lapCount = 0, speedMs = 0, racePosition = index + 1,
     bestLapTimeMs = 0, previousLapTimeMs = 0, lapTimeMs = 0, isConnected = true, isInPit = false, isInPitlane = false,
     isHidingLabels = false, position = { x = 0, y = 0, z = 0 }, look = { x = 1, y = 0, z = 0 },
-    gas = 0, brake = 0, clutch = 1, steer = 0, gear = 3, speedKmh = 0, fuel = 60, maxFuel = 110,
+    gas = 0, brake = 0, clutch = 1, rpm = 4000, rpmLimiter = index == 1 and 0 or 8000,
+    absInAction = false, tractionControlInAction = false, steer = 0, gear = 3, speedKmh = 0, fuel = 60, maxFuel = 110,
     kersPresent = index == 0, kersMaxKJ = index == 0 and 4000 or 0, kersCharge = index == 0 and 0.62 or 0, kersInput = 0,
     kersCurrentKJ = 0, kersCharging = false, mgukDelivery = 3, mgukDeliveryCount = index == 0 and 4 or 0,
     mgukRecovery = 5, mguhChargingBatteries = true, performanceMeter = 0, isLapValid = true, wheels = wheels,
@@ -301,6 +302,9 @@ local function step(dt)
     car.gas = math.max(0, math.sin(time * 1.3 + index))
     car.brake = math.max(0, -math.sin(time * 1.3 + index)) * 0.8
     car.steer = 70 * math.sin(time * 0.9)
+    car.rpm = 6600 + 1390 * math.sin(time * 2.1)
+    car.clutch = math.sin(time * 2.1) > 0.97 and 0.2 or 1
+    car.absInAction, car.tractionControlInAction = car.brake > 0.7, car.gas > 0.3 and car.gas < 0.5
     car.kersInput = car.gas > 0.6 and 0.7 or 0
     car.kersCurrentKJ = (car.lapTimeMs / 1000) * 30
     car.performanceMeter = 0.4 * math.sin(time * 0.2)
@@ -360,10 +364,26 @@ local function toSvg(list, width, height)
       out[#out + 1] = string.format('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="%.2f" fill="none" stroke="%s" stroke-width="%.2f"/>',
         op[2], op[3], op[4] - op[2], op[5] - op[3], op[7], op[6], op[8])
     elseif kind == 'fade' then
-      local id = 'g' .. svgCount .. '_' .. (#defs + 1)
-      defs[#defs + 1] = string.format('<linearGradient id="%s"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>', id, op[6], op[7])
-      out[#out + 1] = string.format('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="url(#%s)"/>',
-        op[2], op[3], op[4] - op[2], op[5] - op[3], id)
+      -- An SVG gradient runs one way only: a box shaded both ways is cut in strips.
+      local tl, tr, br, bl = op[6], op[7], op[8], op[9]
+      local across = tl == bl and tr == br
+      local strips = (across or (tl == tr and bl == br)) and 1 or math.max(1, math.ceil((op[4] - op[2]) / 4))
+      local function between(a, b, share)
+        local mixed, others = {}, {}
+        for v in b:gmatch('[%d.]+') do others[#others + 1] = tonumber(v) end
+        for v in a:gmatch('[%d.]+') do mixed[#mixed + 1] = tonumber(v) + (others[#mixed + 1] - tonumber(v)) * share end
+        return string.format('rgba(%.0f,%.0f,%.0f,%.3f)', mixed[1], mixed[2], mixed[3], mixed[4])
+      end
+      for strip = 1, strips do
+        local id = 'g' .. svgCount .. '_' .. (#defs + 1)
+        local share, width = strips == 1 and 0 or (strip - 0.5) / strips, (op[4] - op[2]) / strips
+        local from, to = tl, tr
+        if not across then from, to = between(tl, tr, share), between(bl, br, share) end
+        defs[#defs + 1] = string.format('<linearGradient id="%s"%s><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>',
+          id, across and '' or ' x1="0" y1="0" x2="0" y2="1"', from, to)
+        out[#out + 1] = string.format('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="url(#%s)"%s/>',
+          op[2] + (strip - 1) * width, op[3], width, op[5] - op[3], id, across and '' or ' shape-rendering="crispEdges"')
+      end
     elseif kind == 'line' then
       out[#out + 1] = string.format('<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="%s" stroke-width="%.2f"/>',
         op[2], op[3], op[4], op[5], op[6], op[7])
@@ -466,6 +486,60 @@ local ok, err = xpcall(function()
   for _ = 1, 15 do drawAll(nil, 1 / 30) end
   drawAll('charge', 1 / 30)
   cars[0].kersCharging = false
+
+  -- Every style of Inputs, with its parts as they come, all on and all off;
+  -- without a car to read, and at the ends of what the pedals and revs do.
+  local PARTS = { 'inputsPercent', 'inputsAssists', 'inputsRevs', 'inputsSteering', 'inputsClutch' }
+  local STYLES = { 'classic', 'card', 'slanted', 'bars', 'floating' }
+  local function drawInputs(tag)
+    ops, path, extent = {}, {}, vec2(0, 0)
+    script.windowInputs(1 / 30)
+    assert(#fontStack == 0 and #path == 0, 'Inputs: font stack or path left open')
+    if tag then
+      report[#report + 1] = string.format('%-22s %4d ops  %dx%d', tag, #ops, extent.x, extent.y)
+      WRITE(OUT .. '/' .. tag .. '.svg', toSvg(ops, extent.x, extent.y))
+    end
+  end
+  local function setParts(on)
+    for _, key in ipairs(PARTS) do
+      if STORED[key] ~= on then click('toggle ' .. key) end
+      assert(STORED[key] == on, key .. ' did not switch')
+    end
+  end
+  local usual = {}
+  for _, key in ipairs(PARTS) do usual[key] = STORED[key] end
+  assert(STORED.inputsStyle == 1 and not buttons['toggle inputsRevs'], 'the classic style has parts to switch')
+  for number, name in ipairs(STYLES) do
+    assert(STORED.inputsStyle == number, 'the arrow did not take the next style')
+    drawInputs('style-' .. name)
+    drawAll(nil, 1 / 30)
+    if number > 1 then
+      if number == 2 then drawAll('styles', 1 / 30) end
+      setParts(true)
+      drawInputs('style-' .. name .. '-all')
+      setParts(false)
+      drawInputs('style-' .. name .. '-none')
+      for _, key in ipairs(PARTS) do if usual[key] then click('toggle ' .. key) end end
+      local car = cars[0]
+      local gas, brake, rpm, gear = car.gas, car.brake, car.rpm, car.gear
+      for _, at in ipairs({ { 0, 0, 0, 0 }, { 1, 1, 8000, -1 }, { 0.5, 0.52, 7990, 8 }, { 0.02, 0.97, 9000, 1 } }) do
+        car.gas, car.brake, car.rpm, car.gear = at[1], at[2], at[3], at[4]
+        drawInputs()
+      end
+      car.gas, car.brake, car.gear = 1, 0.94, 7
+      drawInputs('style-' .. name .. '-both')
+      car.gas, car.brake, car.rpm, car.gear = gas, brake, rpm, gear
+      local missing = cars[0]
+      cars[0] = nil
+      drawInputs()
+      cars[0] = missing
+    end
+    click('more inputsStyle')
+  end
+  assert(STORED.inputsStyle == 1, 'the styles do not go round')
+  click('less inputsStyle')
+  assert(STORED.inputsStyle == #STYLES, 'the back arrow does not go round')
+  click('more inputsStyle')
 
   -- The settings window, clicked through.
   click('switch fuel')

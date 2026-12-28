@@ -92,6 +92,28 @@ function draw.fade(x1, y1, x2, y2, left, right)
   ui.drawRectFilledMultiColor(p1, p2, left, right, right, left)
 end
 
+--- A rectangle with a colour of its own in every corner. Boxes that share an
+--- edge meet on the same pixel, and one that falls between two is left out,
+--- so many side by side neither overlap nor leave a gap.
+function draw.patch(x1, y1, x2, y2, topLeft, topRight, bottomRight, bottomLeft)
+  p1:set(px(x1), py(y1))
+  p2:set(px(x2), py(y2))
+  if p2.x > p1.x and p2.y > p1.y then
+    ui.drawRectFilledMultiColor(p1, p2, topLeft, topRight, bottomRight, bottomLeft)
+  end
+end
+
+--- The width in design pixels of a column that is one real pixel wide, or
+--- one design pixel in an overlay drawn larger than its design.
+function draw.unit()
+  return scale < 1 and 1 / scale or 1
+end
+
+--- A length in real pixels.
+function draw.pixels(length)
+  return length * scale
+end
+
 local white = rgbm(1, 1, 1, 1)
 
 --- A rectangle, with round corners if wanted, shaded from one colour at its
@@ -150,6 +172,17 @@ function draw.shadow(x1, y1, x2, y2, rounding, spread, strength, drop)
   end
 end
 
+--- The same for a box whose top is shifted to the right by `lean`; x1 and x2
+--- are its corners at the bottom, and it stands from 0 to `height`.
+function draw.slantedShadow(x1, x2, lean, height, spread, strength, drop)
+  for layer = 1, SHADOW_LAYERS do
+    local grow = spread * layer / SHADOW_LAYERS
+    shadowColor.mult = strength * shadowShare[layer]
+    local top, bottom = drop - grow, height + drop + grow
+    draw.quad(x1 + lean - grow, top, x2 + lean + grow, top, x2 + grow, bottom, x1 - grow, bottom, shadowColor)
+  end
+end
+
 --- A line. One that runs straight across or straight down is a hairline of
 --- whole pixels; a slanted one is drawn where it falls.
 function draw.line(x1, y1, x2, y2, color, thickness)
@@ -176,6 +209,14 @@ function draw.quad(x1, y1, x2, y2, x3, y3, x4, y4, color)
     p3:set(originX + x3 * scale, originY + y3 * scale),
     p4:set(originX + x4 * scale, originY + y4 * scale),
     color)
+end
+
+--- A four-sided shape shaded from one colour at its top to another at its bottom.
+function draw.quadGradient(x1, y1, x2, y2, x3, y3, x4, y4, top, bottom)
+  ui.beginGradientShade()
+  draw.quad(x1, y1, x2, y2, x3, y3, x4, y4, white)
+  ui.endGradientShade(p1:set(originX, originY + math.min(y1, y2) * scale), p2:set(originX, originY + math.max(y3, y4) * scale),
+    top, bottom, true)
 end
 
 function draw.disc(x, y, radius, color, segments)
