@@ -42,27 +42,45 @@
       <div class="section-head">
         <h1>Eleven overlays</h1>
         <div>
-          <p class="lead">Each has a switch and a size slider in the Pitwall window. In the Relative and Standings every car has a slanted stripe in the colour of its model, and gaps that are still estimates are dimmed.</p>
-          <p class="small" style="margin-top: 12px">The pictures are drawn by the project's test rig from a simulated race. They are not screenshots of the game.</p>
+          <p class="lead">Each has a switch and a size slider in the Pitwall window, and Standings, Inputs, Delta and Tyres come in several styles. In the Relative and Standings every car has a stripe in the colour of its model, and gaps that are still estimates are dimmed.</p>
+          <p class="small" style="margin-top: 12px">The pictures are drawn by the project's test rig from a simulated race. They are not screenshots of the game, and the names are made up.</p>
         </div>
       </div>
 
       <div class="tiles">
-        <article class="tile t-7" id="standings">
-          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Standings overlay, drawn from a simulated race"><img src="media/standings.png" width="612" height="284" alt="Standings: eight cars with model stripe, car, gap, best and last lap; your row in gold"></div>
+        <article class="tile t-12" id="standings">
+          <div class="tile-stage" role="group" aria-label="Standings overlay in its six styles, drawn from the same moment of a simulated race">
+            <div class="style-rows">
+              <figure class="wide" tabindex="0"><img src="media/standings.png" width="612" height="284" alt="Classic: eight cars with model stripe, car, gap, best and last lap; your row in gold"><figcaption class="small">Classic</figcaption></figure>
+              <figure><img src="media/standings-tower.png" width="186" height="244" alt="Tower: position, three-letter name and gap to the leader; your row in gold"><figcaption class="small">Tower</figcaption></figure>
+              <figure><img src="media/standings-slanted.png" width="330" height="240" alt="Slanted: a slanted plate for each car with name and gap; yours in gold"><figcaption class="small">Slanted</figcaption></figure>
+              <figure><img src="media/standings-open.png" width="320" height="263" alt="Your row opens: names and gaps, with your row opened to show your last and best lap and the gaps ahead and behind"><figcaption class="small">Your row opens</figcaption></figure>
+              <figure><img src="media/standings-bars.png" width="300" height="252" alt="Gap bars: behind each name a bar as long as the gap to the leader"><figcaption class="small">Gap bars</figcaption></figure>
+              <figure><img src="media/standings-floating.png" width="270" height="200" alt="Floating: names and gaps without a panel; your row in gold"><figcaption class="small">Floating</figcaption></figure>
+            </div>
+          </div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">1</span>Standings</h2>
-            <p>The classification with the gap to the leader, best and last laps; the session's fastest lap in purple. When the field does not fit: the leaders, then the cars around you.</p>
-            <p class="small">Set how many rows, 3 to 30</p>
+            <p>The classification with the gap to the leader, in six styles. Classic adds the car, best and last laps, with the session's fastest lap in purple; in the others the rows slide when cars trade places. When the field does not fit: the leaders, then the cars around you.</p>
+            <p class="small">Pick a style, and set how many rows, 3 to 30</p>
           </div>
         </article>
 
-        <article class="tile t-5" id="relative">
+        <article class="tile t-6" id="relative">
           <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Relative overlay, drawn from a simulated race"><img src="media/relative.png" width="512" height="264" alt="Relative: seven cars around you with last lap and time gap; your row in gold"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">2</span>Relative</h2>
             <p>The cars around you on the road, nearest in the middle, with live time gaps and their last lap. Names turn red for a car a lap ahead of you and blue for one a lap behind.</p>
             <p class="small">Set how many cars ahead and behind, 1 to 6 each</p>
+          </div>
+        </article>
+
+        <article class="tile t-6" id="track-map">
+          <div class="tile-stage"><img src="media/trackmap.png" width="240" height="272" alt="Track map: the circuit with turn numbers and numbered car markers, and under it the next corner, 5 Old Mill, in 220 metres" loading="lazy"></div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">3</span>Track map</h2>
+            <p>The circuit with every car on it, numbered by position and coloured by car model. Turn numbers stand beside the track, and the next corner is under it with the distance to it, and its name where the track has one.</p>
+            <p class="small">Switch turn numbers and the next corner on or off</p>
           </div>
         </article>
 
@@ -77,64 +95,75 @@
             </div>
           </div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">3</span>Inputs</h2>
+            <h2 class="tile-name"><span class="pos">4</span>Inputs</h2>
             <p>The last four seconds of throttle and brake with your gear and speed, in five styles. The filled graphs turn gold where ABS or traction control cut in; Classic has the steering wheel and a bar for each pedal.</p>
             <p class="small">Pick a style, and in all but Classic switch percentages, ABS and TC, a rev light, steering and clutch on or off</p>
           </div>
         </article>
 
-        <article class="tile t-6" id="delta">
-          <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Delta overlay, drawn from a simulated race"><img src="media/delta.png" width="420" height="152" alt="Delta: minus 0.099 in green over a bar, three sector times, and this lap, the best, the last and the predicted lap time" loading="lazy"></div>
+        <article class="tile t-12" id="delta">
+          <div class="tile-stage" role="group" aria-label="Delta overlay in its six styles, drawn from the same moment of a simulated lap">
+            <div class="style-rows">
+              <figure><img src="media/delta-graph.png" width="460" height="100" alt="Lap graph: the delta along the lap, red where it was slower and green where it was faster, with minus 0.099 and the predicted lap time" loading="lazy"><figcaption class="small">Lap graph</figcaption></figure>
+              <figure><img src="media/delta.png" width="420" height="152" alt="Classic: minus 0.099 in green over a bar, three sector times, and this lap, the best, the last and the predicted lap time" loading="lazy"><figcaption class="small">Classic</figcaption></figure>
+              <figure><img src="media/delta-floating.png" width="300" height="74" alt="Floating: minus 0.099 in green, a bar and the predicted lap time, without a panel" loading="lazy"><figcaption class="small">Floating</figcaption></figure>
+              <figure><img src="media/delta-card.png" width="236" height="152" alt="Card: minus 0.099 in green, the predicted lap time and a graph of the lap" loading="lazy"><figcaption class="small">Card</figcaption></figure>
+              <figure><img src="media/delta-slanted.png" width="500" height="56" alt="Slanted: minus 0.099 on a green plate, then a plate for each sector and the predicted lap time" loading="lazy"><figcaption class="small">Slanted</figcaption></figure>
+              <figure><img src="media/delta-blocks.png" width="340" height="118" alt="Sector blocks: minus 0.099 in green over a block for each sector: slower in red, fastest of all in purple, the third running" loading="lazy"><figcaption class="small">Sector blocks</figcaption></figure>
+            </div>
+          </div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">4</span>Delta</h2>
-            <p>The time ahead of (green) or behind (red) your best lap of the session, as a number over a bar that grows from its middle, with the best lap, the last lap and the time this lap is heading for. Your sectors and the running lap time can join them. Beat your best lap and the bar grows into a banner with the time.</p>
-            <p class="small">Set how many seconds fill half the bar, 1 to 5, and switch sectors on or off</p>
+            <h2 class="tile-name"><span class="pos">5</span>Delta</h2>
+            <p>The time ahead of (green) or behind (red) your best lap of the session, and the lap time you are heading for, in six styles. Card and Lap graph draw the delta along the lap, so you see where the time went. Beat your best lap and each of them turns into a banner with the time.</p>
+            <p class="small">Pick a style; in Classic, switch the sectors on or off</p>
           </div>
         </article>
 
         <article class="tile t-6" id="timing">
           <div class="tile-stage scroller" tabindex="0" role="group" aria-label="Lap timing overlay, drawn from a simulated race"><img src="media/timing.png" width="420" height="154" alt="Lap timing: the lap being driven at 1:24.4, the first sector slower in yellow, the second fastest of all in purple, the third running, and the best possible lap" loading="lazy"></div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">5</span>Lap timing</h2>
+            <h2 class="tile-name"><span class="pos">6</span>Lap timing</h2>
             <p>The lap you are driving and each sector's time against your best: purple for the fastest of anyone in the session, green for your own best, yellow for slower. Under them, the lap your best sectors add up to.</p>
             <p class="small">On tracks with more than three sectors it follows the car</p>
           </div>
         </article>
 
-        <article class="tile t-6 t-pair" id="boost">
+        <article class="tile t-6" id="boost">
           <div class="tile-stage"><img src="media/boost.png" width="340" height="108" alt="Boost while deploying: both bars red, this lap's deployment at 37 percent and the battery at 62, with last lap's 34 and 62 beside them" loading="lazy"></div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">6</span>Boost</h2>
+            <h2 class="tile-name"><span class="pos">7</span>Boost</h2>
             <p>For a hybrid car: what is left of this lap's deployment allowance and the battery as two bars, each with a tick and a figure for where it stood when the last lap ended, and the deploy, regen and MGU-H settings. The bars fade to red while energy is deployed, and the battery turns green while it recharges.</p>
             <p class="small">Stays hidden unless the car has a hybrid system</p>
+          </div>
+        </article>
+
+        <article class="tile t-12" id="tyres">
+          <div class="tile-stage" role="group" aria-label="Tyres overlay in its six styles, drawn from the same moment of a simulated race">
+            <div class="style-rows">
+              <figure><img src="media/tyres.png" width="280" height="192" alt="Classic: four tyres with tread temperature bars, core temperature, pressure and life" loading="lazy"><figcaption class="small">Classic</figcaption></figure>
+              <figure><img src="media/tyres-slanted.png" width="420" height="58" alt="Slanted: a slanted plate for each tyre with temperature and pressure, over a line for what is left of it" loading="lazy"><figcaption class="small">Slanted</figcaption></figure>
+              <figure><img src="media/tyres-graphs.png" width="320" height="152" alt="Filled graphs: the last minute of each tyre's temperature as a filled graph, with temperature, pressure and life" loading="lazy"><figcaption class="small">Filled graphs</figcaption></figure>
+              <figure><img src="media/tyres-bars.png" width="250" height="128" alt="Into the bars: four bars as high as what is left of each tyre, coloured by temperature" loading="lazy"><figcaption class="small">Into the bars</figcaption></figure>
+              <figure><img src="media/tyres-car.png" width="230" height="200" alt="Car from above: the four tyres around a car, each with its core temperature, pressure and life" loading="lazy"><figcaption class="small">Car from above</figcaption></figure>
+              <figure><img src="media/tyres-floating.png" width="124" height="142" alt="Floating: four tyres with their temperature and a line for what is left of them, without a panel" loading="lazy"><figcaption class="small">Floating</figcaption></figure>
+            </div>
+          </div>
+          <div class="tile-text">
+            <h2 class="tile-name"><span class="pos">8</span>Tyres</h2>
+            <p>Temperature across each tread (inner, middle, outer), core temperature, pressure and life, in six styles. Colours are measured against the temperature the compound works best at: blue when cold, green when right, then yellow and red.</p>
+            <p class="small">Pick a style; Filled graphs shows the last minute, Floating leaves out the pressure</p>
           </div>
         </article>
 
         <article class="tile t-6 t-pair" id="fuel">
           <div class="tile-stage"><img src="media/fuel.png" width="340" height="168" alt="Fuel: 52.2 of 110 litres, 3.98 per lap, 13.1 laps left, enough to finish" loading="lazy"></div>
           <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">7</span>Fuel</h2>
+            <h2 class="tile-name"><span class="pos">9</span>Fuel</h2>
             <p>What is in the tank, fuel per lap, laps of fuel left, and whether it reaches the flag or how much to add.</p>
           </div>
         </article>
 
-        <article class="tile t-4" id="tyres">
-          <div class="tile-stage"><img src="media/tyres.png" width="280" height="192" alt="Tyres: four tyres with tread temperature bars, core temperature, pressure and life" loading="lazy"></div>
-          <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">8</span>Tyres</h2>
-            <p>Temperature across each tread (inner, middle, outer), core temperature, pressure and life. Colours are measured against the temperature the compound works best at.</p>
-          </div>
-        </article>
-
-        <article class="tile t-4" id="track-map">
-          <div class="tile-stage"><img src="media/trackmap.png" width="240" height="240" alt="Track map: the circuit outline with numbered car markers" loading="lazy"></div>
-          <div class="tile-text">
-            <h2 class="tile-name"><span class="pos">9</span>Track map</h2>
-            <p>The circuit with every car on it, numbered by position and coloured by car model.</p>
-          </div>
-        </article>
-
-        <article class="tile t-4 t-row" id="radar">
+        <article class="tile t-6 t-pair" id="radar">
           <div class="tile-stage"><img src="media/radar.png" width="160" height="216" alt="Radar: your car in gold, a car alongside in red and a red edge on that side" loading="lazy"></div>
           <div class="tile-text">
             <h2 class="tile-name"><span class="pos">10</span>Radar</h2>
