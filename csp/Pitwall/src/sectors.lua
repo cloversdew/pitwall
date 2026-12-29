@@ -31,6 +31,13 @@ local COLORS = {
   slower = { theme.accent, draw.alpha(theme.accent, 0.5) },
 }
 
+-- For the styles of the Delta: better or worse than the car's best.
+local MARKS = {
+  field = COLORS.field,
+  faster = COLORS.own,
+  slower = { theme.brake, draw.alpha(theme.brake, 0.5) },
+}
+
 local cells = {}
 for k = 1, SHOWN do cells[k] = { label = '', time = '', delta = '', small = false, color = nil, running = false } end
 local cellCount = 0
@@ -118,6 +125,8 @@ local function refreshCells(car)
       time = result.time
       cell.time = timeText(time)
       cell.color = COLORS[result.rank][result.valid and 1 or 2]
+      local mark = result.rank == 'field' and 'field' or (result.rank == 'own' and 'faster' or 'slower')
+      cell.mark = MARKS[mark][result.valid and 1 or 2]
       if result.delta then
         cell.delta = string.format(math.abs(result.delta) < 9999.5 and '%+.3f' or '%+.1f', result.delta / 1000)
       end
@@ -207,6 +216,21 @@ local function progress(car)
   local at = state.wrapForward(car.splinePosition)
   if at > to + 0.05 then return 0 end -- on the grid, short of the start line
   return math.max(0, math.min(1, (at - from) / (to - from)))
+end
+
+sectors.progress = progress
+
+--- The sectors to show, up to three, and how many there are. A cell has its
+--- `sector`, `label`, `time` and `delta` as text, whether it is `done` or
+--- `running`, and for a done one its colour as a `mark`.
+function sectors.cells()
+  return cells, cellCount
+end
+
+--- Where a sector begins and ends along the lap, if the track says.
+function sectors.span(k)
+  if #ends ~= sectors.count - 1 then return end
+  return ends[k - 1] or 0, ends[k] or 1
 end
 
 local GAP = 10

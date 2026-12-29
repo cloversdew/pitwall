@@ -2,6 +2,7 @@
 -- race, and writes what each window drew as an SVG. APP and OUT are globals
 -- set by run.js, and so is SIZE when it is asked for every overlay at one
 -- size, and SECTOR_ENDS for a track with other sectors than the usual three.
+-- PART is 'race' for the first scenario, 'styles' for all that follows it.
 
 package.path = APP .. '/?.lua;' .. APP .. '/src/?.lua;' .. package.path
 function package.add(dir) end
@@ -166,8 +167,13 @@ ac = {
 }
 
 local TRACK_LENGTH = 4200
+local winding = false
 local function trackPoint(progress)
   local a = progress * math.pi * 2
+  if winding then -- six lobes, with real corners between them
+    local r = 480 + 170 * math.sin(a * 6)
+    return { x = math.cos(a) * r, y = 0, z = math.sin(a) * r }
+  end
   -- a kidney-shaped loop
   local r = 500 + 140 * math.sin(a * 2) + 60 * math.cos(a * 3)
   return { x = math.cos(a) * r * 1.3, y = 0, z = math.sin(a) * r }
@@ -233,7 +239,13 @@ function ac.getCarID(index) return MODELS[index + 1] end
 function ac.getCarName(index) return MODEL_NAMES[MODELS[index + 1]] end
 function ac.hasTrackSpline() return true end
 function ac.trackProgressToWorldCoordinate(v) return trackPoint(v) end
-function ac.getTrackFullID() return 'mock/track' end
+local trackId, trackNames = 'mock/track', ''
+function ac.getTrackFullID() return trackId end
+function ac.getTrackAISplineSides() return vec2(6, 6) end
+function ac.getTrackDataFilename(name) return name end
+function io.load(name, fallback) return name == 'sections.ini' and trackNames or fallback end
+math.atan2 = math.atan2 or math.atan
+unpack = unpack or table.unpack
 local STORED -- what the app keeps between sessions
 function ac.storage(layout)
   local t = {}
@@ -414,6 +426,15 @@ end
 local WINDOWS = { 'Relative', 'Standings', 'Trackmap', 'Inputs', 'Boost', 'Delta', 'Timing', 'Fuel', 'Tyres', 'Radar', 'Flags' }
 local report = {}
 
+local function drawMenu(dt, tag)
+  ops, path, extent, buttons = {}, {}, vec2(0, 0), {}
+  local x, y = cursor.x, cursor.y
+  script.windowMain(dt)
+  cursor.x, cursor.y = x, y
+  assert(#fontStack == 0 and #path == 0, 'menu: font stack or path left open')
+  if tag then WRITE(OUT .. '/' .. tag .. '-menu.svg', toSvg(ops, extent.x, extent.y)) end
+end
+
 local function drawAll(tag, dt)
   for _, name in ipairs(WINDOWS) do
     ops, path, extent = {}, {}, vec2(0, 0)
@@ -427,25 +448,20 @@ local function drawAll(tag, dt)
       end
     end
   end
-  ops, path, extent, buttons = {}, {}, vec2(0, 0), {}
-  local x, y = cursor.x, cursor.y
-  script.windowMain(dt)
-  cursor.x, cursor.y = x, y
-  assert(#fontStack == 0 and #path == 0, 'menu: font stack or path left open')
-  if tag then WRITE(OUT .. '/' .. tag .. '-menu.svg', toSvg(ops, extent.x, extent.y)) end
+  drawMenu(dt, tag)
 end
 
 -- A click on, or a drag to a point along, one of the settings window's buttons.
 local function click(id)
   mouse.clicked = id
-  drawAll(nil, 1 / 30)
+  drawMenu(1 / 30)
   mouse.clicked = nil
 end
 local function dragTo(id, share)
-  drawAll(nil, 1 / 30)
+  drawMenu(1 / 30)
   local at = assert(buttons[id], 'no button called ' .. id)
   mouse.held, mouse.x = id, at[1] + (at[3] - at[1]) * share
-  drawAll(nil, 1 / 30)
+  drawMenu(1 / 30)
   mouse.held = nil
 end
 
@@ -463,9 +479,15 @@ local ok, err = xpcall(function()
   dofile(APP .. '/Pitwall.lua')
 
   -- Scenario 1: a race, into its third lap, a yellow flag out, a car alongside.
-  run(4, 1)
-  drawAll('start', 1 / 30)
-  run(170, 3)
+  -- The styles need the race behind them, but not its pictures.
+  local isRace = PART ~= 'styles'
+  if isRace then
+    run(4, 1)
+    drawAll('start', 1 / 30)
+    run(170, 15) -- every step of the race, drawn twice a second
+  else
+    run(174, 90)
+  end
   cars[3].isInPitlane = true
   local focus = cars[0]
   local beside = cars[1]
@@ -476,16 +498,28 @@ local ok, err = xpcall(function()
   place(beside, 3.2)
   sim.raceFlagType = ac.FlagType.Caution
   for _ = 1, 20 do script.update(1 / 30) drawAll(nil, 1 / 30) end
-  drawAll('race', 1 / 30)
-  if SECTOR_ENDS then return end -- another kind of track: the race was the test
+  if isRace then drawAll('race', 1 / 30) end
+  if SECTOR_ENDS then -- another kind of track: the race was the test, and how the Delta copes
+    for number = 1, 6 do
+      assert(STORED.deltaStyle == number)
+      ops, path, extent = {}, {}, vec2(0, 0)
+      script.windowDelta(1)
+      WRITE(OUT .. '/sectors-' .. number .. '.svg', toSvg(ops, extent.x, extent.y))
+      click('more deltaStyle')
+    end
+    return
+  end
   -- The hybrid system deploying, then charging: the battery bar's arrowheads.
-  cars[0].kersInput, cars[0].kersCharging = 0.7, false
-  for _ = 1, 15 do drawAll(nil, 1 / 30) end -- the bars take a moment to change colour
-  drawAll('deploy', 1 / 30)
-  cars[0].kersInput, cars[0].kersCharging = 0, true
-  for _ = 1, 15 do drawAll(nil, 1 / 30) end
-  drawAll('charge', 1 / 30)
-  cars[0].kersCharging = false
+  if isRace then
+    cars[0].kersInput, cars[0].kersCharging = 0.7, false
+    for _ = 1, 15 do drawAll(nil, 1 / 30) end -- the bars take a moment to change colour
+    drawAll('deploy', 1 / 30)
+    cars[0].kersInput, cars[0].kersCharging = 0, true
+    for _ = 1, 15 do drawAll(nil, 1 / 30) end
+    drawAll('charge', 1 / 30)
+    cars[0].kersCharging = false
+  end
+  if PART == 'race' then return end
 
   -- Every style of Inputs, with its parts as they come, all on and all off;
   -- without a car to read, and at the ends of what the pedals and revs do.
@@ -541,6 +575,146 @@ local ok, err = xpcall(function()
   assert(STORED.inputsStyle == #STYLES, 'the back arrow does not go round')
   click('more inputsStyle')
 
+  -- The styles of the other overlays, each in every state that changes its look.
+  local function drawOne(window, tag, dt)
+    ops, path, extent = {}, {}, vec2(0, 0)
+    script['window' .. window](dt or 1 / 30)
+    assert(#fontStack == 0 and #path == 0, window .. ': font stack or path left open')
+    for _, op in ipairs(ops) do
+      for k = 2, #op do assert(op[k] == op[k], window .. ': something is drawn nowhere') end
+    end
+    if tag then
+      report[#report + 1] = string.format('%-26s %4d ops  %dx%d', tag, #ops, extent.x, extent.y)
+      WRITE(OUT .. '/' .. tag .. '.svg', toSvg(ops, extent.x, extent.y))
+    end
+    local words = {}
+    for _, op in ipairs(ops) do if op[1] == 'text' then words[#words + 1] = op[2] end end
+    return table.concat(words)
+  end
+  local function eachStyle(key, count, check)
+    for number = 1, count do
+      assert(STORED[key] == number, key .. ': the arrow did not take the next style')
+      check(number)
+      click('more ' .. key)
+    end
+    assert(STORED[key] == 1, key .. ' does not go round')
+  end
+  local me = cars[0]
+  local function without(window)
+    cars[0] = nil
+    drawOne(window)
+    cars[0] = me
+  end
+
+  local kept = { me.bestLapTimeMs, me.performanceMeter, me.isLapValid, me.splinePosition, me.lapTimeMs }
+  me.bestLapTimeMs, me.lapTimeMs = math.max(me.bestLapTimeMs, 90000), 60000
+  for k = 0, 300 do -- most of a lap: behind, then ahead
+    me.splinePosition = k / 300 * 0.8
+    me.performanceMeter = math.sin(k / 38) * 0.62 + 0.1 - k / 700
+    require('delta').update(1 / 30)
+  end
+  eachStyle('deltaStyle', 6, function(number)
+    local said = drawOne('Delta', 'delta-' .. number, 1)
+    assert(said:find(string.format('%+.3f', me.performanceMeter), 1, true), 'no delta in style ' .. number .. ': ' .. said)
+    me.performanceMeter = -me.performanceMeter
+    drawOne('Delta', 'delta-' .. number .. '-other', 1)
+    me.performanceMeter, me.isLapValid = -me.performanceMeter, false
+    drawOne('Delta', 'delta-' .. number .. '-invalid', 1)
+    me.isLapValid, me.bestLapTimeMs = true, 0
+    drawOne('Delta', 'delta-' .. number .. '-first', 1)
+    me.bestLapTimeMs = 90000
+    drawOne('Delta', nil, 1)
+    without('Delta')
+    -- A faster lap: the banner opens, stays and closes.
+    if number > 1 then
+      sim.currentSessionIndex = 20 + number
+      me.bestLapTimeMs, me.lapTimeMs = 90000, 60000
+      drawOne('Delta')
+      me.bestLapTimeMs, me.previousLapTimeMs, me.lapTimeMs = 89000, 89000, 10
+      for frame = 1, 135 do
+        me.lapTimeMs = me.lapTimeMs + 1000 / 30
+        local wanted = frame == 6 or frame == 40 or frame == 122
+        local text = drawOne('Delta', wanted and string.format('delta-%d-banner-%03d', number, frame) or nil)
+        if frame == 40 then assert(text:find('1:29.000-1.000', 1, true) or text:find('-1.0001:29.000', 1, true), 'no banner in style ' .. number .. ': ' .. text) end
+        if frame == 135 then assert(not text:find('lap1:', 1, true), 'the banner stays') end
+      end
+      me.bestLapTimeMs, me.lapTimeMs = 90000, 60000
+    end
+  end)
+  sim.currentSessionIndex = 0
+  me.bestLapTimeMs, me.performanceMeter, me.isLapValid, me.splinePosition, me.lapTimeMs = unpack(kept)
+  script.update(1)
+
+  local rowsKept = STORED.standingsRows
+  eachStyle('standingsStyle', 6, function(number)
+    local said = drawOne('Standings', 'standings-' .. number, 1)
+    assert(number == 2 and said:find('ÅKE', 1, true) or said:find('Tomás', 1, true), 'nobody in style ' .. number .. ': ' .. said)
+    -- Two cars trade places: their rows slide.
+    local a, b = cars[2].racePosition, cars[3].racePosition
+    cars[2].racePosition, cars[3].racePosition = b, a
+    script.update(1)
+    local places = {}
+    for _ = 1, 45 do
+      drawOne('Standings')
+      local y
+      for _, op in ipairs(ops) do -- the last one: a shadow comes before its text
+        if op[1] == 'text' and (op[2] == 'Marta Vidal' or op[2] == 'VID') then y = (op[5] + op[7]) / 2 end
+      end
+      if places[#places] ~= y then places[#places + 1] = y end
+      if #places == 4 and not places.shown then
+        places.shown = true
+        WRITE(OUT .. '/standings-' .. number .. '-moving.svg', toSvg(ops, extent.x, extent.y))
+      end
+    end
+    assert(number == 1 and #places == 2 or number > 1 and #places > 4, 'the rows do not slide in style ' .. number .. ': ' .. #places)
+    cars[2].racePosition, cars[3].racePosition = a, b
+    script.update(1)
+    for _ = 1, 9 do click('less standingsRows') end -- a hole between the leaders and you
+    drawOne('Standings', nil, 1)
+    sim.focusedCar = 6
+    script.update(1)
+    drawOne('Standings', 'standings-' .. number .. '-short', 1)
+    sim.focusedCar = 0
+    script.update(1)
+    while STORED.standingsRows < rowsKept do click('more standingsRows') end
+    sim.raceSessionType = ac.SessionType.Qualify
+    script.update(1)
+    drawOne('Standings', 'standings-' .. number .. '-quali', 1)
+    sim.raceSessionType = ac.SessionType.Race
+    script.update(1)
+    without('Standings')
+    drawOne('Standings', nil, 1)
+  end)
+
+  local wheelsKept = {}
+  for k = 0, 3 do
+    wheelsKept[k] = {}
+    for key, value in pairs(me.wheels[k]) do wheelsKept[k][key] = value end
+  end
+  for second = 1, 80 do
+    for k = 0, 3 do me.wheels[k].tyreCoreTemperature = 85 + 26 * math.sin(second / 11 + k * 1.3) end
+    require('tyres').update(1)
+  end
+  eachStyle('tyresStyle', 6, function(number)
+    for k = 0, 3 do
+      local wheel = me.wheels[k]
+      wheel.tyreInsideTemperature, wheel.tyreMiddleTemperature, wheel.tyreOutsideTemperature = 98 + k * 6, 92 + k * 6, 60 + k * 12
+      wheel.tyreWear = ({ 0.02, 0.3, 0.55, 0.9 })[k + 1]
+    end
+    drawOne('Tyres', 'tyres-' .. number, 1)
+    for k = 0, 3 do
+      local wheel = me.wheels[k]
+      wheel.tyreCoreTemperature, wheel.tyreWear, wheel.tyreOptimumTemperature = ({ -5, 8, 188, 100 })[k + 1], k < 2 and 1 or 0, 0
+    end
+    drawOne('Tyres', 'tyres-' .. number .. '-ends', 1)
+    for k = 0, 3 do
+      for key, value in pairs(wheelsKept[k]) do me.wheels[k][key] = value end
+      me.wheels[k].tyreCoreTemperature = ({ 104, 91, 86, 63 })[k + 1]
+    end
+    without('Tyres')
+  end)
+  for k = 0, 3 do me.wheels[k].tyreCoreTemperature = wheelsKept[k].tyreCoreTemperature end
+
   -- The settings window, clicked through.
   click('switch fuel')
   assert(openWindows.fuel == false, 'the switch did not close Fuel')
@@ -560,6 +734,30 @@ local ok, err = xpcall(function()
   assert(STORED.standingsRows == rows + 1, 'plus did not add a row')
   click('less standingsRows')
   assert(STORED.standingsRows == rows, 'minus did not take a row away')
+  -- The track map with names for its corners, without the names, and bare.
+  local function readMap(tag)
+    ops, path, extent = {}, {}, vec2(0, 0)
+    script.windowTrackmap(1 / 30)
+    if tag then WRITE(OUT .. '/map-' .. tag .. '.svg', toSvg(ops, extent.x, extent.y)) end
+    local words = {}
+    for _, op in ipairs(ops) do if op[1] == 'text' then words[#words + 1] = op[2] end end
+    return table.concat(words, ' '), extent.y
+  end
+  winding, trackId = true, 'mock/winding'
+  local said, tall = readMap('counted')
+  assert(said:find('Turn %d+ %d+'), 'no next corner on a track without names: ' .. said)
+  trackId = 'mock/named'
+  trackNames = '[SECTION_0]\r\nIN=0.95\r\nOUT=0.2\r\nTEXT=Curva Grande[SECTION_1]\r\nIN=0.2\r\nOUT=0.6\r\nTEXT=Eau Rouge\r\n[SECTION_2]\r\nIN=0.6\r\nOUT=0.95\r\nTEXT=T13\r\n'
+  said = readMap('named')
+  assert(said:find('Curva Grande') or said:find('Eau Rouge') or said:find('T13'), 'no name for the next corner: ' .. said)
+  click('toggle mapCorner')
+  click('toggle mapNumbers')
+  local bare, short = readMap('bare')
+  assert(short < tall and not bare:find('Rouge'), 'the next corner did not go away')
+  click('toggle mapCorner')
+  click('toggle mapNumbers')
+  assert(STORED.mapCorner and STORED.mapNumbers, 'the map switches do not come back on')
+  winding, trackId, trackNames = false, 'mock/track', ''
   click('toggle deltaSectors')
   assert(STORED.deltaSectors == false, 'the switch did not turn the sectors off')
   for _ = 1, 10 do drawAll(nil, 1 / 30) end

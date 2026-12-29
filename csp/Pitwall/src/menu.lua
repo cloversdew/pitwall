@@ -6,6 +6,9 @@
 local draw = require('draw')
 local theme = require('theme')
 local inputs = require('inputs')
+local delta = require('delta')
+local standings = require('standings')
+local tyres = require('tyres')
 
 local WIDTH = 400
 local ROW, EXTRA_ROW, EXTRA_END = 34, 28, 4 -- an overlay, a line of its own settings, the room after those
@@ -26,11 +29,18 @@ local STEPPER, STEPPER_BUTTON = 72, 24
 -- is a switch; with a list of names it is a choice, which takes a whole line.
 -- Lines with a `when` are only there while it holds.
 local function hasParts(config) return config.inputsStyle > 1 end
+local function isClassicDelta(config) return config.deltaStyle == 1 end
+local function isFloatingDelta(config) return config.deltaStyle == 5 end
 local EXTRAS = {
   relative = {
     { { 'Cars ahead', 'relativeAhead', 1, 6, '%d' }, { 'Cars behind', 'relativeBehind', 1, 6, '%d' } },
   },
-  standings = { { { 'Rows', 'standingsRows', 3, 30, '%d' } } },
+  trackmap = { { { 'Turn numbers', 'mapNumbers' }, { 'Next corner', 'mapCorner' } } },
+  standings = {
+    { { 'Style', 'standingsStyle', names = standings.NAMES } },
+    { { 'Rows', 'standingsRows', 3, 30, '%d' } },
+  },
+  tyres = { { { 'Style', 'tyresStyle', names = tyres.NAMES } } },
   inputs = {
     { { 'Style', 'inputsStyle', names = inputs.NAMES } },
     { { 'Percentages', 'inputsPercent' }, { 'ABS and TC', 'inputsAssists' }, when = hasParts },
@@ -38,7 +48,9 @@ local EXTRAS = {
     { { 'Clutch', 'inputsClutch' }, when = hasParts },
   },
   delta = {
-    { { 'Bar range', 'deltaRange', 1, 5, '±%d s' }, { 'Sectors', 'deltaSectors' } },
+    { { 'Style', 'deltaStyle', names = delta.NAMES } },
+    { { 'Bar range', 'deltaRange', 1, 5, '±%d s' }, { 'Sectors', 'deltaSectors' }, when = isClassicDelta },
+    { { 'Bar range', 'deltaRange', 1, 5, '±%d s' }, when = isFloatingDelta },
   },
 }
 

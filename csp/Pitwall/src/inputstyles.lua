@@ -4,9 +4,10 @@
 local draw = require('draw')
 local theme = require('theme')
 local pedals = require('pedals')
+local parts = require('parts')
 
 local regular, semi = draw.fonts.regular, draw.fonts.semi
-local ink = draw.rgb(16, 14, 8) -- figures on a lit bar or plate
+local ink = parts.ink
 
 local function figure(share)
   return tostring(pedals.percent(share))
@@ -49,15 +50,13 @@ end
 
 local LEAN = 12
 local slanted = { width = 470, height = 60 }
-local slabTop, slabBottom = draw.rgb(30, 31, 36), draw.rgb(9, 10, 12)
-local pitTop, pitBottom = draw.rgb(2, 2, 3), draw.rgb(12, 13, 15)
-local goldTop, goldBottom = draw.rgb(255, 214, 84), draw.rgb(226, 168, 14)
+local slabTop, slabBottom, pitTop, pitBottom = parts.slabTop, parts.slabBottom, parts.pitTop, parts.pitBottom
 local plate = draw.rgb(20, 21, 25)
 local plateLit = rgbm(0, 0, 0, 1)
 
 --- A plate of the full height, from x1 to x2 along its bottom.
 local function slab(x1, x2, top, bottom)
-  draw.quadGradient(x1 + LEAN, 0, x2 + LEAN, 0, x2, slanted.height, x1, slanted.height, top, bottom)
+  parts.slab(x1, x2, 0, slanted.height, LEAN, top, bottom)
 end
 
 --- Half a plate that lights up in a pedal's colour as it is pressed.
@@ -88,7 +87,7 @@ function slanted.draw(car, settings)
   slab(54, graph1, slabTop, slabBottom)
   slab(graph2, right, slabTop, slabBottom)
 
-  slab(0, 56, goldTop, goldBottom)
+  slab(0, 56, parts.goldTop, parts.goldBottom)
   draw.text(pedals.gear(car), 46, 4, 0, 64, height, draw.CENTER, ink, semi)
   draw.figures(pedals.speed(car), 24, 62, 6, 140, 38, draw.CENTER, theme.text, semi)
   draw.text('km/h', 11, 60, 35, 134, 52, draw.CENTER, theme.dim, regular)
@@ -144,24 +143,7 @@ end
 local floating = { width = 430, height = 88 }
 local clear, veil = draw.rgb(0, 0, 0, 0), draw.rgb(0, 0, 0, 0.4)
 local baseClear, base = draw.rgb(255, 255, 255, 0), draw.rgb(255, 255, 255, 0.75)
-local outline = draw.rgb(0, 0, 0, 0.4)
-local halo = rgbm(0, 0, 0, 1)
-
---- Text or a number with a dark rim, to be read against anything.
-local function lifted(write, text, size, x1, y1, x2, y2, align, color)
-  for side = -1, 1, 2 do
-    write(text, size, x1 + side, y1 + 1, x2 + side, y2 + 1, align, outline, semi)
-    write(text, size, x1, y1 + 1 + side, x2, y2 + 1 + side, align, outline, semi)
-  end
-  write(text, size, x1, y1, x2, y2, align, color, semi)
-end
-
-local function liveDot(x, y, color)
-  halo.r, halo.g, halo.b, halo.mult = color.r, color.g, color.b, 0.3
-  draw.disc(x, y, 6.5, halo)
-  draw.disc(x, y, 3.6, color)
-  draw.disc(x, y, 1.5, theme.text)
-end
+local lifted, liveDot = parts.lifted, parts.liveDot
 
 function floating.draw(car, settings)
   local width, height = floating.width, floating.height

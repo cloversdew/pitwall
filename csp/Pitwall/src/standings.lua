@@ -1,9 +1,11 @@
 -- Standings: the classification with the gap to the leader, best and last
 -- laps. When the field does not fit: the leaders, then the cars around you.
+-- The classic style is here, the others are in standingsstyles.lua.
 
 local draw = require('draw')
 local theme = require('theme')
 local state = require('state')
+local styles = require('standingsstyles')
 
 local WIDTH = 612
 local HEADER = theme.headerHeight
@@ -20,7 +22,34 @@ local rows = {}
 local rowCount = 0
 local since = 1
 
---- Time or whole laps behind the race leader.
+-- In the order of overlay.NAMES, the classic one first. The setting is kept
+-- as a number, so a new style goes at the end.
+local STYLES = { false, styles.tower, styles.slanted, styles.floating, styles.open, styles.bars }
+local shownStyle = nil -- the one the rows were made for
+
+--- The first three letters of the last name, as on television. Capitals of
+--- the accented letters of western Europe lie 32 below the small ones.
+local function shortName(name)
+  local function letters(text)
+    local out, count = '', 0
+    for letter in text:gmatch('[%z\1-\127\194-\244][\128-\191]*') do
+      if #letter > 1 or letter:match('%w') then
+        out, count = out .. letter, count + 1
+        if count == 3 then break end
+      end
+    end
+    return out, count
+  end
+  local short, count = letters(name:match('(%S+)%s*$') or '')
+  if count < 3 then
+    local whole, more = letters(name)
+    if more > count then short = whole end
+  end
+  return (short:upper():gsub('\195([\160-\182\184-\190])', function(byte) return '\195' .. string.char(byte:byte() - 32) end))
+end
+
+--- Time or whole laps behind the race leader, or any other car ahead: the
+--- text, whether it is an estimate, and the seconds.
 local function raceGap(car, leader, trackLength)
   if car.index == leader.index then return '', false end
   local d = state.wrapForward(leader.splinePosition - car.splinePosition)
@@ -30,9 +59,18 @@ local function raceGap(car, leader, trackLength)
   if laps >= 1 then return string.format('+%d lap%s', laps, laps > 1 and 's' or ''), false end
 
   local measured = state.timeSince(leader.index, car.splinePosition, state.clock)
-  if measured then return string.format('+%.1f', measured), false end
+  if measured then return string.format('+%.1f', measured), false, measured end
   if not (trackLength > 0) then return '', true end
-  return string.format('+%.1f', d * trackLength / math.max(car.speedMs, 20)), true
+  local seconds = d * trackLength / math.max(car.speedMs, 20)
+  return string.format('+%.1f', seconds), true, seconds
+end
+
+--- The gap from a car to the one just ahead of it, without the plus.
+local function between(front, back, trackLength)
+  if not front or not back then return '' end
+  if state.session.isRace then return (raceGap(back, front, trackLength):gsub('^%+', ''):gsub(' laps?$', 'L')) end
+  if front.bestLapTimeMs <= 0 or back.bestLapTimeMs <= 0 then return '' end
+  return string.format('%.1f', (back.bestLapTimeMs - front.bestLapTimeMs) / 1000)
 end
 
 local function fillRow(slot, position, focusIndex, leader, trackLength)
@@ -45,7 +83,10 @@ local function fillRow(slot, position, focusIndex, leader, trackLength)
   end
   local info = state.info[index] or {}
   row.position = tostring(position)
-  row.name = draw.fit(info.name or '', 15, 170, draw.fonts.semi)
+  local fit = shownStyle and shownStyle.name
+  row.index = index
+  row.name = draw.fit(info.name or '', fit and fit[1] or 15, fit and fit[2] or 170, draw.fonts.semi)
+  if row.codeOf ~= info.name then row.codeOf, row.code = info.name, shortName(info.name or '') end
   row.model = draw.fit(info.model or '', 13, 126, draw.fonts.regular)
   row.tint = info.tint or 1
   row.isFocus = index == focusIndex
@@ -55,13 +96,21 @@ local function fillRow(slot, position, focusIndex, leader, trackLength)
   row.isFastest = state.fastestMs > 0 and car.bestLapTimeMs == state.fastestMs
   row.separated = false
   row.estimated = false
+  row.seconds = nil
+  row.lead = state.session.isRace and position == 1 and 'Leader' or row.best
 
   if state.session.isRace then
-    row.gap, row.estimated = raceGap(car, leader, trackLength)
+    row.gap, row.estimated, row.seconds = raceGap(car, leader, trackLength)
   elseif car.bestLapTimeMs > state.fastestMs and state.fastestMs > 0 then
-    row.gap = string.format('+%.3f', (car.bestLapTimeMs - state.fastestMs) / 1000)
+    row.seconds = (car.bestLapTimeMs - state.fastestMs) / 1000
+    row.gap = string.format('+%.3f', row.seconds)
   else
     row.gap = ''
+  end
+  if row.isFocus and shownStyle == styles.open then
+    local front, back = state.order[position - 1], state.order[position + 1]
+    row.ahead = between(front and ac.getCar(front), car, trackLength)
+    row.behind = between(car, back and ac.getCar(back), trackLength)
   end
   return row
 end
@@ -142,13 +191,18 @@ local function drawRow(row, y, isLast)
   end
 end
 
-return function(dt, settings)
+local overlay = {}
+overlay.NAMES = { 'Classic', 'Tower', 'Slanted', 'Floating', 'Your row opens', 'Gap bars' }
+
+function overlay.draw(dt, settings)
   state.touch()
+  local style = STYLES[settings.standingsStyle] or false
   since = since + dt
-  if since >= REFRESH then
-    since = 0
+  if since >= REFRESH or style ~= shownStyle then
+    since, shownStyle = 0, style
     rebuild(settings)
   end
+  if style then return styles.show(style, rows, rowCount, dt, settings.scale) end
 
   local height = HEADER + HEAD + PAD + (rowCount == 0 and ROW or 0)
   for slot = 1, rowCount do
@@ -176,3 +230,5 @@ return function(dt, settings)
     y = y + ROW
   end
 end
+
+return overlay

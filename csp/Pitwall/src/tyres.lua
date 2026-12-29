@@ -2,11 +2,14 @@
 -- temperature, pressure and how much of the tyre is left.
 --
 -- Colours are measured against the temperature the tyre works best at, which
--- the game knows per compound: blue well below it, green on it, red well above.
+-- the game knows per compound: blue well below it, green on it, then yellow,
+-- and red well above. The classic style is here, the others are in
+-- tyrestyles.lua.
 
 local draw = require('draw')
 local theme = require('theme')
 local state = require('state')
+local styles = require('tyrestyles')
 
 local WIDTH = 280
 local HEADER = theme.headerHeight
@@ -19,7 +22,9 @@ local DEGREE = 9 -- width of the degree sign after a temperature
 
 local cold = { 56, 156, 255 }
 local ideal = { 36, 232, 84 }
+local warm = { 255, 206, 40 }
 local hot = { 255, 44, 60 }
+local WARM_AT = 0.45 -- of the way from the best temperature to red
 local bandLine = draw.rgb(0, 0, 0, 0.35)
 local treadEdge = draw.rgb(255, 255, 255, 0.1)
 
@@ -27,7 +32,7 @@ local treadEdge = draw.rgb(255, 255, 255, 0.1)
 local wheels = {}
 for k = 0, 3 do
   wheels[k] = { bands = { rgbm(0, 0, 0, 1), rgbm(0, 0, 0, 1), rgbm(0, 0, 0, 1) }, core = rgbm(0, 0, 0, 1),
-                temperature = '', pressure = '', life = '' }
+                temperature = '', psi = '', pressure = '', percent = '', life = '', left = 1 }
 end
 
 local function mix(target, from, to, k)
@@ -42,7 +47,9 @@ local function colorFor(target, temperature, best)
   if off <= 0 then
     mix(target, ideal, cold, math.min(1, -off / COLD_BELOW))
   else
-    mix(target, ideal, hot, math.min(1, off / HOT_ABOVE))
+    -- By way of yellow: straight from green to red is brown.
+    local far = math.min(1, off / HOT_ABOVE)
+    if far < WARM_AT then mix(target, ideal, warm, far / WARM_AT) else mix(target, warm, hot, (far - WARM_AT) / (1 - WARM_AT)) end
   end
 end
 
@@ -57,8 +64,11 @@ local function refresh(car)
     colorFor(out.bands[3], isLeft and wheel.tyreInsideTemperature or wheel.tyreOutsideTemperature, best)
     colorFor(out.core, wheel.tyreCoreTemperature, best)
     out.temperature = string.format('%d', math.floor(wheel.tyreCoreTemperature + 0.5))
-    out.pressure = string.format('%.1f psi', wheel.tyrePressure)
-    out.life = string.format('%d%% life', math.floor(math.max(0, math.min(1, 1 - wheel.tyreWear)) * 100 + 0.5))
+    out.psi = string.format('%.1f', wheel.tyrePressure)
+    out.pressure = out.psi .. ' psi'
+    out.left = math.max(0, math.min(1, 1 - wheel.tyreWear))
+    out.percent = string.format('%d%%', math.floor(out.left * 100 + 0.5))
+    out.life = out.percent .. ' life'
   end
 end
 
@@ -93,22 +103,75 @@ local function drawWheel(k)
   draw.text(out.life, 13, textX1, y + 54, textX2, y + 70, align, theme.dim, draw.fonts.regular)
 end
 
-local since = 1
+local classic = { width = WIDTH, height = HEIGHT }
 
-return function(dt, settings)
-  state.touch()
-  local car = ac.getCar(state.focus)
-  if not car then return theme.noCar(settings.scale, WIDTH, HEIGHT) end
-  since = since + dt
-  if since >= REFRESH then
-    since = 0
-    refresh(car)
-  end
-
-  draw.begin(settings.scale, WIDTH, HEIGHT)
+function classic.draw()
   theme.panelBox(WIDTH, HEIGHT)
   theme.header(WIDTH, 'Tyres', '°C · psi · life', true)
   draw.line(CELL_W, HEADER, CELL_W, HEIGHT, theme.line, 1)
   draw.line(1, HEADER + CELL_H, WIDTH - 1, HEADER + CELL_H, theme.line, 1)
   for k = 0, 3 do drawWheel(k) end
 end
+
+-- In the order of overlay.NAMES. The setting is kept as a number, so a new
+-- style goes at the end.
+local STYLES = { classic, styles.car, styles.slanted, styles.graphs, styles.floating, styles.bars }
+
+local overlay = {}
+overlay.NAMES = { 'Classic', 'Car from above', 'Slanted', 'Filled graphs', 'Floating', 'Into the bars' }
+
+-- ---------------------------------------------------------------------------
+-- The last minute of every tyre, for the filled graphs: a reading a second
+-- of how far its core is from the best temperature.
+
+local SECONDS = 60
+local past = { filled = 0, since = 0, seconds = SECONDS }
+local pastCar, pastSession = -1, -1
+for k = 0, 3 do past[k] = { now = 0 } end
+
+function overlay.update(dt)
+  local car = ac.getCar(state.focus)
+  if not car then return end
+  local session = ac.getSim().currentSessionIndex
+  if car.index ~= pastCar or session ~= pastSession then
+    pastCar, pastSession = car.index, session
+    past.filled, past.since = 0, 1
+  end
+  past.since = past.since + dt
+  local due = past.since >= 1
+  if due then
+    past.since = math.min(past.since - 1, 1)
+    past.filled = math.min(past.filled + 1, SECONDS)
+  end
+  for k = 0, 3 do
+    local wheel, list = car.wheels[k], past[k]
+    local best = wheel.tyreOptimumTemperature > 0 and wheel.tyreOptimumTemperature or FALLBACK_BEST
+    list.now = wheel.tyreCoreTemperature - best
+    if due then -- the newest comes first
+      table.insert(list, 1, list.now)
+      list[SECONDS + 1] = nil
+    end
+  end
+end
+
+--- Puts the colour for a number of degrees off the best temperature into `target`.
+local function colorOff(target, off) colorFor(target, off, 0) end
+
+local since = 1
+
+function overlay.draw(dt, settings)
+  state.touch()
+  local style = STYLES[settings.tyresStyle] or classic
+  local car = ac.getCar(state.focus)
+  if not car then return theme.noCar(settings.scale, style.width, style.height) end
+  since = since + dt
+  if since >= REFRESH then
+    since = 0
+    refresh(car)
+  end
+
+  draw.begin(settings.scale, style.width, style.height)
+  style.draw(wheels, past, colorOff)
+end
+
+return overlay

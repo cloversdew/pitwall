@@ -107,6 +107,12 @@ function theme.fill(x1, y1, x2, y2, color, rounding, corners)
   draw.gradient(x1, y1, x2, y2, tone(lighter, color, GLOSS), tone(darker, color, -GLOSS * 0.9), rounding, corners)
 end
 
+--- A colour a little lighter and a little darker, to shade a plate with. Good
+--- until the next bar or plate is drawn.
+function theme.shades(color, up, down)
+  return tone(lighter, color, up or 0.18), tone(darker, color, -(down or 0.22))
+end
+
 --- The gold row of the car you are watching.
 function theme.playerRow(x1, y1, x2, y2)
   draw.gradient(x1, y1, x2, y2, playerTop, playerBottom)

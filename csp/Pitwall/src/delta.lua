@@ -3,11 +3,15 @@
 -- the best lap, the last lap and the time this lap is heading for. With
 -- sectors switched on, they and the running lap time join in. When a lap
 -- beats your best, the bar grows into a banner with its time for a moment.
+-- That is the classic style; the others are in deltastyles.lua.
 
 local draw = require('draw')
 local theme = require('theme')
 local state = require('state')
 local sectors = require('sectors')
+local parts = require('parts')
+local styles = require('deltastyles')
+local lapgraph = require('lapgraph')
 
 local WIDTH, HEIGHT = 420, 104
 local SECTORS = 48 -- what the line of sectors adds to the height
@@ -34,15 +38,7 @@ local flash                      -- the banner on show: { age, color, title, lap
 local ink = draw.rgb(12, 13, 15) -- reused: only its opacity changes
 local glintLight = draw.rgb(255, 255, 255, 0.5)
 
-local function easeOut(share)
-  share = math.max(0, math.min(1, share))
-  return 1 - (1 - share) ^ 3
-end
-
-local function easeBoth(share)
-  share = math.max(0, math.min(1, share))
-  return share * share * (3 - 2 * share)
-end
+local easeOut, easeBoth = parts.easeOut, parts.easeBoth
 
 local function fastestOfAll(car)
   for _, index in ipairs(state.cars) do
@@ -70,6 +66,7 @@ local function watch(car, dt)
       local all = fastestOfAll(car)
       flash = {
         age = 0,
+        hold = HOLD,
         color = all and theme.fastest or theme.throttle,
         title = all and 'Fastest lap' or 'Personal best',
         lap = state.lapText(best),
@@ -121,31 +118,16 @@ local function time(slot, count, top, value, label, color)
   if slot > 0 then draw.line(x, top + 8, x, top + 34, theme.line, 1) end
 end
 
-return function(dt, settings)
-  state.touch()
-  local height = HEIGHT + (settings.deltaSectors and SECTORS or 0)
-  local car = ac.getCar(state.focus)
-  if not car then return theme.noCar(settings.scale, WIDTH, height) end
-  watch(car, dt)
+local classic = {}
 
-  -- The game's meter is negative when you are ahead of your best lap.
-  local delta = car.bestLapTimeMs > 0 and car.performanceMeter or nil
-  local valid = car.isLapValid
+function classic.size(settings)
+  return WIDTH, HEIGHT + (settings.deltaSectors and SECTORS or 0)
+end
 
-  draw.begin(settings.scale, WIDTH, height)
+function classic.draw(view, settings)
+  local car, delta, valid, shown = view.car, view.delta, view.valid, view.shown
+  local _, height = classic.size(settings)
   theme.panelBox(WIDTH, height)
-
-  local color = theme.dim
-  if delta then color = delta <= 0 and theme.throttle or theme.brake end
-  -- A lap that no longer counts (a cut corner) keeps its numbers, dimmed.
-  local shown = valid and color or draw.alpha(color, 0.5)
-
-  sinceFigure = sinceFigure + dt
-  if sinceFigure >= FIGURE_INTERVAL then
-    sinceFigure = 0
-    figure = delta and string.format('%+.3f', delta) or '-.---'
-    predicted = delta and state.lapText(car.bestLapTimeMs + delta * 1000) or '-'
-  end
 
   draw.text('Delta', 13, 12, 8, 120, 38, draw.LEFT, theme.text, draw.fonts.semi)
   if not valid then
@@ -183,3 +165,50 @@ return function(dt, settings)
   time(slot + 1, count, top, car.previousLapTimeMs > 0 and state.lapText(car.previousLapTimeMs) or '-', 'Last', theme.text)
   time(slot + 2, count, top, predicted, 'Predicted', delta and shown or theme.text)
 end
+
+-- ---------------------------------------------------------------------------
+
+-- In the order of overlay.NAMES. The setting is kept as a number, so a new
+-- style goes at the end.
+local STYLES = { classic, styles.card, styles.slanted, styles.graph, styles.floating, styles.blocks }
+
+local overlay = {}
+overlay.NAMES = { 'Classic', 'Card', 'Slanted', 'Lap graph', 'Floating', 'Sector blocks' }
+
+local view = {}
+
+function overlay.update(dt)
+  lapgraph.update(dt)
+end
+
+function overlay.draw(dt, settings)
+  state.touch()
+  local style = STYLES[settings.deltaStyle] or classic
+  local width, height = style.width, style.height
+  if style.size then width, height = style.size(settings) end
+  local car = ac.getCar(state.focus)
+  if not car then return theme.noCar(settings.scale, width, height) end
+  watch(car, dt)
+
+  -- The game's meter is negative when you are ahead of your best lap.
+  local delta = car.bestLapTimeMs > 0 and car.performanceMeter or nil
+  local color = theme.dim
+  if delta then color = delta <= 0 and theme.throttle or theme.brake end
+  view.car, view.delta, view.valid, view.color = car, delta, car.isLapValid, color
+  -- A lap that no longer counts (a cut corner) keeps its numbers, dimmed.
+  view.shown = car.isLapValid and color or draw.alpha(color, 0.5)
+
+  sinceFigure = sinceFigure + dt
+  if sinceFigure >= FIGURE_INTERVAL then
+    sinceFigure = 0
+    figure = delta and string.format('%+.3f', delta) or '-.---'
+    predicted = delta and state.lapText(car.bestLapTimeMs + delta * 1000) or '-'
+  end
+  view.figure, view.predicted = figure, predicted
+
+  draw.begin(settings.scale, width, height)
+  style.draw(view, settings)
+  if flash and style ~= classic then styles.banner(style, flash) end
+end
+
+return overlay
