@@ -43,7 +43,7 @@ local DEFAULTS = {
   relativeAhead = 3, relativeBehind = 3, standingsRows = 12, deltaRange = 2, deltaSectors = true,
   inputsStyle = 1, inputsPercent = true, inputsAssists = true, inputsRevs = false, inputsSteering = false,
   inputsClutch = false, mapNumbers = true, mapCorner = true,
-  deltaStyle = 1, standingsStyle = 1, tyresStyle = 1,
+  deltaStyle = 1, standingsStyle = 1, tyresStyle = 1, boostStyle = 1,
 }
 
 -- Kept by the game between sessions. `config` is a plain copy for the

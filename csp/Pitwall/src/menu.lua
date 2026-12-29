@@ -9,6 +9,7 @@ local inputs = require('inputs')
 local delta = require('delta')
 local standings = require('standings')
 local tyres = require('tyres')
+local boost = require('boost')
 
 local WIDTH = 400
 local ROW, EXTRA_ROW, EXTRA_END = 34, 28, 4 -- an overlay, a line of its own settings, the room after those
@@ -40,6 +41,7 @@ local EXTRAS = {
     { { 'Style', 'standingsStyle', names = standings.NAMES } },
     { { 'Rows', 'standingsRows', 3, 30, '%d' } },
   },
+  boost = { { { 'Style', 'boostStyle', names = boost.NAMES } } },
   tyres = { { { 'Style', 'tyresStyle', names = tyres.NAMES } } },
   inputs = {
     { { 'Style', 'inputsStyle', names = inputs.NAMES } },

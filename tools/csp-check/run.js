@@ -2,8 +2,8 @@
 // Usage: node run.js <app folder> <output folder>
 // 1. Checks every .lua file of the app parses as LuaJIT-compatible Lua.
 // 2. Runs the app against the mock in runner.lua and writes SVGs of what it drew.
-// The race and the rest of the scenarios run side by side, each in a process
-// of its own; PITWALL_PART=race or PITWALL_PART=styles runs only that one.
+// The race, the styles and the settings run side by side, each in a process
+// of its own; PITWALL_PART=race, styles or settings runs only that one.
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -32,7 +32,7 @@ if (part) {
   runPart(part);
 } else {
   // On a track with other sectors the race is all there is to test.
-  for (const name of process.env.PITWALL_SECTORS ? ['race'] : ['race', 'styles']) {
+  for (const name of process.env.PITWALL_SECTORS ? ['race'] : ['race', 'styles', 'settings']) {
     const child = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, PITWALL_PART: name } });
     let said = '';
     child.stdout.on('data', (data) => { said += data; });
